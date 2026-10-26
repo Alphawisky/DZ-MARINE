@@ -27,11 +27,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (mounted.current) setProfile(null);
       return;
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('*, admin_members!admin_members_user_id_fkey(*)')
       .eq('id', user.id)
       .maybeSingle();
+    // A failed profile read must never look like "not logged in" silently.
+    if (error) console.error('[auth] profile load failed:', error.message);
     if (!mounted.current) return;
     setProfile(data ?? null);
     // Apply the language saved on the account, unless this browser already

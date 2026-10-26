@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Camera, Eye, Heart, MapPin, Ship, Star } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Camera, Eye, Heart, MapPin, Ship, Star, Store as StoreIcon } from 'lucide-react';
 import type { Listing } from '@/lib/types';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
@@ -152,7 +152,17 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
           </div>
 
           <div className={`flex min-h-[17px] items-center gap-1 border-t border-slate-100 dark:border-white/5 ${spotlight ? 'mt-2.5 pt-2.5' : 'mt-1.5 pt-1.5'} text-[10px]`}>
-            {listing.stores?.is_verified ? (
+            {listing.stores?.slug ? (
+              <Link
+                to={`/stores/${listing.stores.slug}`}
+                className="relative z-20 flex min-w-0 items-center gap-1 font-semibold text-ocean-700 transition hover:text-ocean-900 dark:text-aqua-300 dark:hover:text-aqua-200"
+                title={t('stores.visit')}
+              >
+                <StoreIcon className="h-3 w-3 shrink-0" />
+                <span className="truncate">{listing.stores.name}</span>
+                {listing.stores.is_verified && <BadgeCheck className="h-3 w-3 shrink-0 text-emerald-500" />}
+              </Link>
+            ) : listing.stores?.is_verified ? (
               <span className="flex min-w-0 items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
                 <BadgeCheck className="h-3 w-3 shrink-0" />
                 <span className="truncate">{t('stores.verified')}</span>

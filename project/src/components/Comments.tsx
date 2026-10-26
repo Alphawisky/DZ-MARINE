@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MessageSquare, Send, Loader2, ShieldOff } from 'lucide-react';
+import { MessageSquare, Send, Loader2, ShieldOff, UserRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
@@ -14,9 +14,11 @@ export default function Comments({ listingId }: { listingId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Privacy: commenter identities are never fetched. A user's name shows up
+    // only under their listing (seller card) and in private messages.
     supabase
       .from('listing_comments')
-      .select('*, profiles(full_name, is_verified)')
+      .select('*')
       .eq('listing_id', listingId)
       .order('created_at', { ascending: false })
       .then(({ data }) => setComments((data ?? []) as ListingComment[]));
@@ -38,7 +40,7 @@ export default function Comments({ listingId }: { listingId: string }) {
     setBody('');
     const { data } = await supabase
       .from('listing_comments')
-      .select('*, profiles(full_name, is_verified)')
+      .select('*')
       .eq('listing_id', listingId)
       .order('created_at', { ascending: false });
     setComments((data ?? []) as ListingComment[]);
@@ -86,12 +88,12 @@ export default function Comments({ listingId }: { listingId: string }) {
         ) : (
           comments.map((c) => (
             <div key={c.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean-100 text-sm font-bold text-ocean-700 dark:bg-aqua-500/15 dark:text-aqua-300">
-                {(c.profiles?.full_name ?? 'U').charAt(0).toUpperCase()}
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                <UserRound className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                  {c.profiles?.full_name ?? 'User'}
+                <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
+                  {t('common.anonymousUser')}
                 </p>
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
                   {c.body}

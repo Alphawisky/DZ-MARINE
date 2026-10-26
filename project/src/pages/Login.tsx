@@ -51,11 +51,12 @@ export default function Login() {
       }
 
       if (data.user) {
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('*, admin_members!admin_members_user_id_fkey(*)')
           .eq('id', data.user.id)
           .maybeSingle();
+        if (profileError) console.error('[login] profile load failed:', profileError.message);
         if (isAdminTeamMember(profile as Profile | null)) {
           await refreshProfile();
           navigate('/admin', { replace: true });

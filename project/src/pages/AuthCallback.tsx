@@ -46,11 +46,12 @@ export default function AuthCallback() {
       if (session) {
         const afterAuth = sessionStorage.getItem('dzmarine_after_auth');
         sessionStorage.removeItem('dzmarine_after_auth');
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('*, admin_members!admin_members_user_id_fkey(*)')
           .eq('id', session.user.id)
           .maybeSingle();
+        if (profileError) console.error('[auth-callback] profile load failed:', profileError.message);
         // Password-recovery sessions must reach /reset-password even when the
         // account also happens to be an admin.
         if (afterAuth === '/reset-password' || hashParams.get('type') === 'recovery') {

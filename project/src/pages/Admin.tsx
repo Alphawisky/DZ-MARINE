@@ -13,9 +13,11 @@ import {
   Clock,
   CreditCard,
   Database,
+  Download,
   Eye,
   EyeOff,
   Flag,
+  History,
   Inbox,
   Layers,
   Lock,
@@ -43,6 +45,7 @@ import { useUi, localizeName } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import type {
   ActivityLog,
+  AdminAnalytics,
   AdminDashboardSummary,
   DirectoryEntry,
   Listing,
@@ -69,11 +72,13 @@ import {
   AdminSpinner,
   AdminStatCard,
   AdminToggle,
+  adminLocale,
   formatAdminDate,
   formatAdminMoney,
   type AdminTone,
 } from '@/components/admin/AdminUI';
 import { expirePromotions } from '@/lib/listingMaintenance';
+import { downloadAdminCsv } from '@/lib/adminExports';
 
 type PlanForm = {
   id: string | null;
@@ -104,6 +109,8 @@ type PromotionSettingsForm = {
 };
 
 type ToastState = { type: 'success' | 'error'; message: string } | null;
+
+const AUDIT_PAGE_SIZE = 25;
 
 const emptyPlanForm: PlanForm = {
   id: null,
@@ -192,6 +199,16 @@ export default function Admin() {
   const [savingPromotionSettings, setSavingPromotionSettings] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
   const [savingSub, setSavingSub] = useState(false);
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+  const [analyticsDays, setAnalyticsDays] = useState(30);
+  const [auditLogs, setAuditLogs] = useState<ActivityLog[]>([]);
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditEntity, setAuditEntity] = useState('all');
+  const [auditHasMore, setAuditHasMore] = useState(false);
+  const analyticsRef = useRef<AdminAnalytics | null>(null);
+  const auditOffsetRef = useRef(0);
+  const auditSearchRef = useRef('');
+  const auditEntityRef = useRef('all');
   const [featDays, setFeatDays] = useState(7);
   const [userSearch, setUserSearch] = useState('');
   const [userFilter, setUserFilter] = useState<'all' | 'verified' | 'banned' | 'admins'>('all');
@@ -431,8 +448,70 @@ export default function Admin() {
 
   const loadTeam = useCallback(async () => {}, []);
   const loadStats = useCallback(async (force = false) => {
-    await loadSummary(force);
-  }, [loadSummary]);
+    const needSummary = force || !summaryRef.current;
+    const needAnalytics = force || !analyticsRef.current;
+    const [summaryRes, analyticsRes] = await Promise.all([
+      needSummary ? supabase.rpc('admin_dashboard_summary') : Promise.resolve({ data: null, error: null }),
+      needAnalytics
+        ? supabase.rpc('admin_analytics_summary', { p_days: analyticsDays })
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+    if (summaryRes.error) fail(summaryRes.error);
+    if (analyticsRes.error) fail(analyticsRes.error);
+    if (summaryRes.data) {
+      const next = summaryRes.data as AdminDashboardSummary;
+      summaryRef.current = next;
+      setSummary(next);
+    }
+    if (analyticsRes.data) {
+      const next = analyticsRes.data as AdminAnalytics;
+      analyticsRef.current = next;
+      setAnalytics(next);
+    }
+  }, [analyticsDays]);
+
+  async function changeAnalyticsRange(days: number) {
+    setAnalyticsDays(days);
+    analyticsRef.current = null;
+    try {
+      const { data, error } = await supabase.rpc('admin_analytics_summary', { p_days: days });
+      fail(error);
+      const next = data as AdminAnalytics;
+      analyticsRef.current = next;
+      setAnalytics(next);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  const loadAudit = useCallback(async (force = false) => {
+    if (force) auditOffsetRef.current = 0;
+    let query = supabase
+      .from('activity_logs')
+      .select('*, profiles(full_name)', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(auditOffsetRef.current, auditOffsetRef.current + AUDIT_PAGE_SIZE - 1);
+    if (auditEntityRef.current !== 'all') query = query.eq('entity', auditEntityRef.current);
+    const search = auditSearchRef.current.trim();
+    if (search) query = query.ilike('action', `%${search}%`);
+    const { data, error, count } = await query;
+    fail(error);
+    const rows = (data ?? []) as ActivityLog[];
+    auditOffsetRef.current += rows.length;
+    setAuditLogs((prev) => (force ? rows : [...prev, ...rows.filter((row) => !prev.some((item) => item.id === row.id))]));
+    setAuditHasMore((count ?? 0) > auditOffsetRef.current);
+  }, []);
+
+  function setAuditEntityFilter(value: string) {
+    auditEntityRef.current = value;
+    setAuditEntity(value);
+    void loadAudit(true);
+  }
+
+  function applyAuditSearch() {
+    auditSearchRef.current = auditSearch;
+    void loadAudit(true);
+  }
 
   const loadersRef = useRef<Record<AdminTab, (force?: boolean) => Promise<void>>>({} as Record<AdminTab, (force?: boolean) => Promise<void>>);
   loadersRef.current = {
@@ -449,6 +528,7 @@ export default function Admin() {
     directory: loadDirectory,
     settings: loadSettings,
     team: loadTeam,
+    audit: loadAudit,
   };
 
   const ensureTab = useCallback(async (target: AdminTab, force = false) => {
@@ -1089,6 +1169,257 @@ export default function Admin() {
     );
   }
 
+  function renderGrowthChart(data: AdminAnalytics) {
+    const points = data.series;
+    if (points.length === 0) {
+      return <p className="text-xs text-[var(--admin-muted)]">{t('admin.noData')}</p>;
+    }
+    const width = 640;
+    const height = 210;
+    const pad = 12;
+    const max = Math.max(1, ...points.map((point) => Math.max(point.users, point.listings)));
+    const stepX = points.length > 1 ? (width - pad * 2) / (points.length - 1) : 0;
+    const toPath = (key: 'users' | 'listings') => points
+      .map((point, index) => {
+        const x = pad + index * stepX;
+        const y = height - pad - (point[key] / max) * (height - pad * 2);
+        return `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      })
+      .join(' ');
+    const areaPath = (key: 'users' | 'listings') => (
+      `${toPath(key)} L ${(pad + (points.length - 1) * stepX).toFixed(1)} ${height - pad} L ${pad} ${height - pad} Z`
+    );
+    const labelFor = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString(
+      adminLocale(lang), { day: 'numeric', month: 'short' },
+    );
+    const dayLabels = points.length > 2
+      ? [points[0], points[Math.floor(points.length / 2)], points[points.length - 1]]
+      : points;
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-4 text-[11px] font-bold text-[var(--admin-muted)]">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-amber-400" /> {t('admin.users')}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" /> {t('admin.totalListings')}
+          </span>
+          <span className="ms-auto text-[10px] font-semibold text-[var(--admin-faint)]">
+            {t('admin.analyticsMax')} {max.toLocaleString('fr-DZ')}
+          </span>
+        </div>
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-48 w-full" role="img" aria-label={t('admin.analyticsGrowth')}>
+          {[0, 0.5, 1].map((ratio) => {
+            const y = height - pad - ratio * (height - pad * 2);
+            return (
+              <g key={ratio}>
+                <line x1={pad} x2={width - pad} y1={y} y2={y} stroke="var(--admin-border)" strokeWidth="1" strokeDasharray={ratio === 0 ? undefined : '4 6'} />
+                <text x={width - pad} y={y - 4} textAnchor="end" fontSize="9" fill="var(--admin-faint)">
+                  {Math.round(max * ratio)}
+                </text>
+              </g>
+            );
+          })}
+          <path d={areaPath('users')} fill="rgba(251,191,36,0.10)" stroke="none" />
+          <path d={areaPath('listings')} fill="rgba(52,211,153,0.10)" stroke="none" />
+          <path d={toPath('users')} fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={toPath('listings')} fill="none" stroke="#34d399" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <div className="flex justify-between text-[10px] font-semibold text-[var(--admin-faint)]">
+          {dayLabels.map((point) => <span key={point.day}>{labelFor(point.day)}</span>)}
+        </div>
+      </div>
+    );
+  }
+
+  function renderWilayaBars(data: AdminAnalytics) {
+    const wilayas = data.wilayas.slice(0, 8);
+    const max = Math.max(1, ...wilayas.map((item) => item.total));
+    return (
+      <div className="space-y-4">
+        {wilayas.length === 0 ? (
+          <p className="text-xs text-[var(--admin-muted)]">{t('admin.noData')}</p>
+        ) : wilayas.map((item) => (
+          <div key={item.wilaya}>
+            <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
+              <span className="truncate font-semibold text-[var(--admin-text)]">{item.wilaya}</span>
+              <span className="shrink-0 font-extrabold text-[var(--admin-muted)]">{item.total}</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-[var(--admin-panel-3)]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-sky-500 to-sky-300"
+                style={{ width: `${Math.max(3, (item.total / max) * 100)}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  function exportAuditCsv() {
+    if (auditLogs.length === 0) return;
+    downloadAdminCsv(
+      `dzmarine-audit-${new Date().toISOString().slice(0, 10)}.csv`,
+      auditLogs.map((log) => ({
+        created_at: log.created_at,
+        admin: log.profiles?.full_name ?? '',
+        action: log.action,
+        entity: log.entity,
+        entity_id: log.entity_id ?? '',
+        changed: Array.isArray(log.details?.changed)
+          ? (log.details.changed as unknown[]).map(String).join(' ')
+          : '',
+      })),
+    );
+    setToast({ type: 'success', message: t('admin.exportCsvDone') });
+  }
+
+  function renderAudit() {
+    const entityFilters = [
+      { value: 'all', label: t('admin.auditAllEntities') },
+      { value: 'listings', label: t('admin.listings') },
+      { value: 'profiles', label: t('admin.users') },
+      { value: 'payments', label: t('admin.payments') },
+      { value: 'stores', label: t('admin.stores') },
+      { value: 'plans', label: t('admin.plans') },
+      { value: 'subscriptions', label: t('admin.subscriptions') },
+      { value: 'site_settings', label: t('admin.settings') },
+      { value: 'admin_members', label: t('admin.team') },
+      { value: 'listing_promotions', label: t('admin.featured') },
+      { value: 'directory_entries', label: t('admin.directory') },
+      { value: 'listing_comments', label: t('admin.comments') },
+    ];
+
+    return (
+      <div className="space-y-6">
+        <AdminPageHeader
+          title={t('admin.audit')}
+          subtitle={t('admin.tab.auditDesc')}
+          icon={activeMeta.icon}
+          onRefresh={() => void loadAudit(true)}
+          refreshing={isTabLoading}
+          actions={(
+            <button
+              type="button"
+              onClick={exportAuditCsv}
+              disabled={auditLogs.length === 0}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] px-3.5 text-xs font-bold text-[var(--admin-muted)] transition hover:border-[var(--admin-border-strong)] hover:text-[var(--admin-text)] disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5" /> {t('admin.exportCsv')}
+            </button>
+          )}
+        />
+
+        {showSkeleton ? (
+          <AdminSkeleton rows={6} />
+        ) : (
+          <AdminSection
+            title={t('admin.audit')}
+            subtitle={t('admin.auditPeriodHint')}
+            bodyClassName="p-0"
+          >
+            <div className="flex flex-col gap-3 border-b border-[var(--admin-border)] p-4 sm:flex-row sm:items-center">
+              <select
+                value={auditEntity}
+                onChange={(event) => setAuditEntityFilter(event.target.value)}
+                className="h-10 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] px-3 text-xs font-bold text-[var(--admin-text)] outline-none focus:border-[var(--admin-accent)]/60"
+                aria-label={t('admin.auditAllEntities')}
+              >
+                {entityFilters.map((filter) => (
+                  <option key={filter.value} value={filter.value}>{filter.label}</option>
+                ))}
+              </select>
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--admin-faint)] ltr:left-3 rtl:right-3" />
+                <input
+                  value={auditSearch}
+                  onChange={(event) => setAuditSearch(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === 'Enter') applyAuditSearch(); }}
+                  placeholder={t('admin.auditSearchHint')}
+                  className="h-10 w-full rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] text-xs text-[var(--admin-text)] outline-none transition placeholder:text-[var(--admin-faint)] focus:border-[var(--admin-accent)]/60 ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3"
+                  aria-label={t('admin.auditSearchHint')}
+                />
+              </div>
+            </div>
+
+            {auditLogs.length === 0 ? (
+              <div className="p-5">
+                <AdminEmptyState icon={History} title={t('admin.auditEmpty')} description={t('admin.auditEmptyHint')} />
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-start text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--admin-border)] text-[10px] uppercase tracking-wider text-[var(--admin-faint)]">
+                      <th className="px-4 py-3 text-start font-bold">{t('admin.auditDate')}</th>
+                      <th className="px-4 py-3 text-start font-bold">{t('admin.auditBy')}</th>
+                      <th className="px-4 py-3 text-start font-bold">{t('admin.auditAction')}</th>
+                      <th className="px-4 py-3 text-start font-bold">{t('admin.auditEntity')}</th>
+                      <th className="hidden px-4 py-3 text-start font-bold md:table-cell">{t('admin.auditChanged')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--admin-border)]">
+                    {auditLogs.map((log) => {
+                      const changed = Array.isArray(log.details?.changed)
+                        ? (log.details.changed as unknown[]).map(String)
+                        : [];
+                      return (
+                        <tr key={log.id} className="transition hover:bg-[var(--admin-panel-2)]">
+                          <td className="whitespace-nowrap px-4 py-3 text-[var(--admin-muted)]">
+                            {formatAdminDate(log.created_at, lang, true)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="font-bold text-[var(--admin-text)]">{log.profiles?.full_name ?? '—'}</span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="rounded-lg bg-[var(--admin-panel-3)] px-2 py-1 font-mono text-[10px] font-bold text-[var(--admin-accent)]" dir="ltr">
+                              {log.action}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="font-semibold text-[var(--admin-muted)]">{log.entity}</span>
+                            {log.entity_id && (
+                              <span className="ms-2 font-mono text-[10px] text-[var(--admin-faint)]" dir="ltr">
+                                {log.entity_id.slice(0, 8)}…
+                              </span>
+                            )}
+                          </td>
+                          <td className="hidden px-4 py-3 md:table-cell">
+                            {changed.length > 0 ? (
+                              <span className="font-mono text-[10px] text-[var(--admin-muted)]" dir="ltr">
+                                {changed.join(', ')}
+                              </span>
+                            ) : (
+                              <span className="text-[var(--admin-faint)]">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {auditHasMore && (
+              <div className="border-t border-[var(--admin-border)] p-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => void loadAudit(false)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] px-4 text-xs font-bold text-[var(--admin-muted)] transition hover:border-[var(--admin-border-strong)] hover:text-[var(--admin-text)]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> {t('admin.auditLoadMore')}
+                </button>
+              </div>
+            )}
+          </AdminSection>
+        )}
+      </div>
+    );
+  }
+
   function renderOverview() {
     const data = summary;
     return (
@@ -1291,6 +1622,51 @@ export default function Admin() {
                 {renderCategoryBars(data)}
               </AdminSection>
             </div>
+
+            <AdminSection
+              title={t('admin.analyticsGrowth')}
+              subtitle={t('admin.analyticsGrowthHint')}
+              actions={(
+                <div className="flex items-center gap-1.5">
+                  {[7, 30, 90].map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => void changeAnalyticsRange(days)}
+                      className={`rounded-lg px-2.5 py-1.5 text-[10px] font-extrabold transition ${
+                        analyticsDays === days
+                          ? 'bg-[var(--admin-accent)]/15 text-[var(--admin-accent)]'
+                          : 'text-[var(--admin-muted)] hover:bg-[var(--admin-panel-3)] hover:text-[var(--admin-text)]'
+                      }`}
+                    >
+                      {t(days === 7 ? 'admin.last7' : days === 30 ? 'admin.last30' : 'admin.last90')}
+                    </button>
+                  ))}
+                </div>
+              )}
+            >
+              {analytics ? renderGrowthChart(analytics) : <AdminSkeleton rows={2} cards={0} />}
+              {analytics && (
+                <div className="mt-4 grid gap-3 border-t border-[var(--admin-border)] pt-4 text-center sm:grid-cols-3">
+                  <div>
+                    <p className="text-lg font-extrabold text-[var(--admin-text)]">{analytics.period_users.toLocaleString('fr-DZ')}</p>
+                    <p className="text-[10px] font-semibold text-[var(--admin-muted)]">{t('admin.analyticsPeriodUsers')}</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-extrabold text-[var(--admin-text)]">{analytics.period_listings.toLocaleString('fr-DZ')}</p>
+                    <p className="text-[10px] font-semibold text-[var(--admin-muted)]">{t('admin.analyticsPeriodListings')}</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-extrabold text-[var(--admin-text)]">{formatAdminMoney(analytics.period_revenue)}</p>
+                    <p className="text-[10px] font-semibold text-[var(--admin-muted)]">{t('admin.analyticsPeriodRevenue')}</p>
+                  </div>
+                </div>
+              )}
+            </AdminSection>
+
+            <AdminSection title={t('admin.analyticsWilayas')} subtitle={t('admin.analyticsWilayasHint')}>
+              {analytics ? renderWilayaBars(analytics) : <AdminSkeleton rows={2} cards={0} />}
+            </AdminSection>
           </>
         )}
       </div>
@@ -2333,6 +2709,7 @@ export default function Admin() {
       {tab === 'directory' && renderDirectory()}
       {tab === 'settings' && renderSettings()}
       {tab === 'team' && isOwner && renderTeam()}
+      {tab === 'audit' && isOwner && renderAudit()}
 
       {reviewListing && (
         <AdminListingReviewModal

@@ -67,7 +67,7 @@ export default function Home() {
       const [featRes, latestRes, catRes, storeRes, countRes, categoryCountRes] = await Promise.all([
         supabase
           .from('listings')
-          .select('*, listing_images(*), categories(*)')
+          .select('*, listing_images(*), categories(*), stores(id, name, slug, is_verified, logo_url)')
           .eq('status', 'approved')
           .eq('is_featured', true)
           .gte('expires_at', now)
@@ -76,7 +76,7 @@ export default function Home() {
           .limit(12),
         supabase
           .from('listings')
-          .select('*, listing_images(*), categories(*)')
+          .select('*, listing_images(*), categories(*), stores(id, name, slug, is_verified, logo_url)')
           .eq('status', 'approved')
           .gte('expires_at', now)
           .order('is_featured', { ascending: false })

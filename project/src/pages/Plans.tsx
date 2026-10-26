@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Loader2, Store as StoreIcon } from 'lucide-react';
+import { Check, Loader2, Star, Store as StoreIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
@@ -213,8 +213,12 @@ export default function Plans() {
       {currentName && (
         <p className="mb-4 rounded-lg bg-navy-50 px-4 py-2 text-sm text-navy-700 dark:bg-navy-500/10 dark:text-navy-200">
           {t('monetize.current')}: <b>{currentName}</b>
-          <span className="mx-1.5 opacity-60">·</span>
-          {t('subscription.expiresOn')} {new Date(current!.ends_at).toLocaleDateString(locale)}
+          {currentIsPaid && (
+            <>
+              <span className="mx-1.5 opacity-60">·</span>
+              {t('subscription.expiresOn')} {new Date(current!.ends_at).toLocaleDateString(locale)}
+            </>
+          )}
         </p>
       )}
       {settings && !settings.subscriptions && (
@@ -291,6 +295,14 @@ export default function Plans() {
                 {Number(p.price) > 0 && <span className="text-xs font-normal text-slate-400"> {t('monetize.month')}</span>}
               </p>
               <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <li className="flex items-start gap-1.5 font-semibold">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                  <span>{p.max_listings} {t('plans.listingsIncluded')}</span>
+                </li>
+                <li className="flex items-start gap-1.5 font-semibold">
+                  <Star className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                  <span>{p.featured_slots} {t('plans.featuredSlots')}</span>
+                </li>
                 {(p.features ?? []).map((f, i) => (
                   <li key={i} className="flex items-start gap-1.5">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" /> {f}

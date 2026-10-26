@@ -109,7 +109,7 @@ export default function ListingDetail() {
 
       const { data } = await supabase
         .from('listings')
-        .select('*, listing_images(*), categories(*), profiles!listings_user_id_fkey(*)')
+        .select('*, listing_images(*), categories(*), profiles!listings_user_id_fkey(*), stores(id, name, slug, is_verified, logo_url, rating_avg, rating_count)')
         .eq('id', id!)
         .maybeSingle();
       if (!data) {

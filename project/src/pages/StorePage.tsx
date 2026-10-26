@@ -8,11 +8,13 @@ import {
   MapPin,
   MessageSquare,
   Phone,
+  Plus,
   ShieldCheck,
   Star,
   Store as StoreIcon,
   UserMinus,
   UserPlus,
+  UserRound,
   Users,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -91,7 +93,9 @@ export default function StorePage() {
             .limit(12),
           supabase
             .from('store_reviews')
-            .select('*, profiles(full_name, avatar_url)')
+            // Privacy: reviewer identities stay anonymous everywhere except
+            // the listing seller card and private messages.
+            .select('*')
             .eq('store_id', s.id)
             .order('created_at', { ascending: false })
             .limit(20),
@@ -139,7 +143,7 @@ export default function StorePage() {
       setComment('');
       const { data: revRes } = await supabase
         .from('store_reviews')
-        .select('*, profiles(full_name, avatar_url)')
+        .select('*')
         .eq('store_id', store.id)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -261,7 +265,13 @@ export default function StorePage() {
                     {following ? t('stores.unfollow') : t('stores.follow')}
                   </button>
                   {isOwner && (
-                    <Link to="/my-store" className="btn-secondary !py-2">{t('stores.myStore')}</Link>
+                    <>
+                      <Link to="/create-listing" className="btn-primary !px-3.5 !py-2">
+                        <Plus className="h-4 w-4" />
+                        {t('stores.addListing')}
+                      </Link>
+                      <Link to="/my-store" className="btn-secondary !py-2">{t('stores.editStore')}</Link>
+                    </>
                   )}
                 </div>
               </div>
@@ -433,16 +443,12 @@ export default function StorePage() {
                     <div key={review.id} className="card p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2.5">
-                          {review.profiles?.avatar_url ? (
-                            <img src={review.profiles.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
-                          ) : (
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean-100 text-sm font-bold text-ocean-700 dark:bg-aqua-500/15 dark:text-aqua-300">
-                              {(review.profiles?.full_name ?? 'U').charAt(0).toUpperCase()}
-                            </span>
-                          )}
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                            <UserRound className="h-4 w-4" />
+                          </span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
-                              {review.profiles?.full_name ?? 'User'}
+                            <p className="truncate text-sm font-bold text-slate-500 dark:text-slate-400">
+                              {t('common.anonymousUser')}
                             </p>
                             <p className="text-[10px] text-slate-400">
                               {new Date(review.created_at).toLocaleDateString()}

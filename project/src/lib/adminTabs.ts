@@ -4,6 +4,7 @@ import {
   BookOpen,
   CreditCard,
   Flag,
+  History,
   Layers,
   LayoutDashboard,
   MessageSquare,
@@ -35,7 +36,8 @@ export type AdminTab =
   | 'reports'
   | 'directory'
   | 'settings'
-  | 'team';
+  | 'team'
+  | 'audit';
 
 export type AdminTabGroup = 'overview' | 'content' | 'business' | 'system';
 
@@ -151,6 +153,13 @@ export const ADMIN_TABS: AdminTabMeta[] = [
     icon: ShieldCheck,
     group: 'system',
   },
+  {
+    key: 'audit',
+    labelKey: 'admin.audit',
+    descriptionKey: 'admin.tab.auditDesc',
+    icon: History,
+    group: 'system',
+  },
 ];
 
 export const ADMIN_TAB_KEYS = ADMIN_TABS.map((tab) => tab.key);
@@ -178,7 +187,7 @@ export function allowedAdminTabs(profile: Profile | null | undefined): AdminTab[
   if (!isAdminTeamMember(profile)) return [];
   return ADMIN_TABS.filter((tab) => {
     if (tab.key === 'overview') return true;
-    if (tab.key === 'team') return isAdminOwner(profile);
+    if (tab.key === 'team' || tab.key === 'audit') return isAdminOwner(profile);
     return tab.permission ? canAdmin(profile, tab.permission) : true;
   }).map((tab) => tab.key);
 }

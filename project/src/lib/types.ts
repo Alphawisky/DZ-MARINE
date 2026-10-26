@@ -316,6 +316,25 @@ export type AdminNavigationCounts = {
   pending_promotions: number;
 };
 
+export type AdminAnalyticsPoint = {
+  day: string;
+  users: number;
+  listings: number;
+  approved: number;
+  rejected: number;
+  views: number;
+};
+
+export type AdminAnalytics = {
+  days: number;
+  start_date: string;
+  series: AdminAnalyticsPoint[];
+  wilayas: { wilaya: string; total: number }[];
+  period_users: number;
+  period_listings: number;
+  period_revenue: number;
+};
+
 export const WILAYAS = [
   'Adrar','Chlef','Laghouat','Oum El Bouaghi','Batna','Béjaïa','Biskra','Béchar','Blida','Bouira',
   'Tamanrasset','Tébessa','Tlemcen','Tiaret','Tizi Ouzou','Alger','Djelfa','Jijel','Sétif','Saïda',

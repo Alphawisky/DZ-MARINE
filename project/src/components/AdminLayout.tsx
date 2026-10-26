@@ -234,8 +234,8 @@ export default function AdminLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 z-50 flex w-[280px] shrink-0 flex-col border-[var(--admin-border)] bg-[var(--admin-bg-2)] transition-[width,transform] duration-300 ltr:left-0 ltr:border-r rtl:right-0 rtl:border-l lg:static lg:translate-x-0 ${sidebarWidth} ${
-          mobileOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0'
+        className={`fixed inset-y-0 z-50 flex w-[280px] shrink-0 flex-col border-[var(--admin-border)] bg-[var(--admin-bg-2)] transition-[width,transform] duration-300 ltr:left-0 ltr:border-r rtl:right-0 rtl:border-l lg:static ${sidebarWidth} ${
+          mobileOpen ? 'translate-x-0' : 'max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
       >
         <div className={`flex h-16 shrink-0 items-center gap-3 border-b border-[var(--admin-border)] px-4 ${collapsed ? 'lg:justify-center lg:px-2' : ''}`}>

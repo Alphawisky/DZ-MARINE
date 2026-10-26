@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ImagePlus, X, Loader2, Phone, Check, ArrowLeft, ArrowRight, Images, AlertTriangle } from 'lucide-react';
+import { ImagePlus, X, Loader2, Phone, Check, ArrowLeft, ArrowRight, Images, AlertTriangle, Store as StoreIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
 import BackArrow from '@/components/BackArrow';
@@ -19,6 +19,8 @@ export default function CreateListing() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactsLoading, setContactsLoading] = useState(true);
+  const [myStore, setMyStore] = useState<{ id: string; name: string } | null>(null);
+  const [storeQuota, setStoreQuota] = useState<{ used: number; max: number } | null>(null);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -71,6 +73,41 @@ export default function CreateListing() {
         .order('is_primary', { ascending: false });
       setContacts((data ?? []) as Contact[]);
       setContactsLoading(false);
+    })();
+  }, []);
+
+  // Listings created by a store owner are automatically published under
+  // their store (the DB trigger rejects stores they do not own).
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from('stores').select('id, name').eq('owner_id', user.id).maybeSingle();
+      setMyStore(data as { id: string; name: string } | null);
+      if (!data) return;
+
+      // Free stores can hold 5 live listings; an active plan raises the
+      // ceiling. The DB trigger enforces it server-side — this is the UI view.
+      const now = new Date().toISOString();
+      const [usedRes, subRes] = await Promise.all([
+        supabase
+          .from('listings')
+          .select('id', { count: 'exact', head: true })
+          .eq('store_id', data.id)
+          .in('status', ['draft', 'pending', 'approved'])
+          .or(`expires_at.is.null,expires_at.gt.${now}`),
+        supabase
+          .from('subscriptions')
+          .select('plans(max_listings)')
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .gt('ends_at', now)
+          .order('ends_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      const max = ((subRes.data?.plans as unknown as { max_listings: number } | null)?.max_listings) ?? 5;
+      setStoreQuota({ used: usedRes.count ?? 0, max });
     })();
   }, []);
 
@@ -170,12 +207,15 @@ export default function CreateListing() {
         wilaya,
         commune: commune || null,
         contact_id: contactRow?.id ?? null,
+        store_id: myStore?.id ?? null,
         status: 'draft',
       })
       .select('id')
       .single();
     if (insertError || !listing) {
-      setError(insertError?.message ?? t('common.error'));
+      // Server quota rejection → localized, actionable message.
+      if (insertError?.message.includes('STORE_LISTING_LIMIT_REACHED')) setError(t('create.storeLimitReached'));
+      else setError(insertError?.message ?? t('common.error'));
       setLoading(false);
       return;
     }
@@ -197,6 +237,10 @@ export default function CreateListing() {
     if (step === 1) {
       if (!title.trim() || title.trim().length < 5 || !categoryId || !wilaya) {
         setError(t('create.required'));
+        return;
+      }
+      if (myStore && storeQuota && storeQuota.used >= storeQuota.max) {
+        setError(t('create.storeLimitReached'));
         return;
       }
       setStep(2);
@@ -273,6 +317,23 @@ export default function CreateListing() {
         {/* ============ Step 1: listing info ============ */}
         {step === 1 && (
           <div className="animate-fade-in space-y-5">
+            {myStore && (
+              storeQuota && storeQuota.used >= storeQuota.max ? (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  {t('create.storeLimitReached')}
+                  <Link to="/dashboard/plans" className="underline underline-offset-2">{t('monetize.plans')}</Link>
+                </div>
+              ) : (
+                <p className="flex flex-wrap items-center gap-2 rounded-xl bg-foam-50 px-3 py-2 text-xs font-semibold text-ocean-700 dark:bg-aqua-500/10 dark:text-aqua-300">
+                  <StoreIcon className="h-4 w-4 shrink-0" />
+                  {t('stores.publishAsStore')} — {myStore.name}
+                  {storeQuota && (
+                    <span className="text-slate-400">({storeQuota.used} / {storeQuota.max} {t('stores.quotaUsage')})</span>
+                  )}
+                </p>
+              )
+            )}
             <div>
               <label className="label">{t('create.titleLabel')} *</label>
               <input className="input" required minLength={5} maxLength={120} value={title}

@@ -26,6 +26,7 @@ import { useUi, localizeName } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import type { Category, Listing, Store } from '@/lib/types';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
+import BrandMark from '@/components/BrandMark';
 import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
 import { expirePromotions } from '@/lib/listingMaintenance';
@@ -272,14 +273,31 @@ export default function Home() {
                 aria-hidden="true"
                 className="absolute -inset-3 rounded-[2.5rem] bg-gradient-to-br from-aqua-200/50 via-ocean-100/30 to-sand-200/40 blur-2xl dark:from-aqua-500/10 dark:via-ocean-500/10 dark:to-sand-500/10"
               />
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-ocean-950 shadow-pub-lg dark:border-white/10">
-                <img
-                  src="/images/hero-yacht.jpg"
-                  alt=""
-                  loading="eager"
-                  className="h-[280px] w-full object-cover sm:h-[340px] lg:h-[420px]"
+              {/* Brand panel — the platform logo replaces the old photo */}
+              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-[#0B3B5C] via-ocean-950 to-[#052530] shadow-pub-lg dark:border-white/10">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-[0.15]"
+                  style={{
+                    backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.5) 1px, transparent 0)',
+                    backgroundSize: '26px 26px',
+                  }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/10 to-transparent" />
+                <div aria-hidden="true" className="absolute -top-20 h-80 w-80 rounded-full bg-aqua-400/20 blur-3xl ltr:-right-16 rtl:-left-16" />
+                <div aria-hidden="true" className="absolute -bottom-24 h-80 w-80 rounded-full bg-[#118A7E]/25 blur-3xl ltr:-left-20 rtl:-right-20" />
+
+                <div className="relative flex h-[280px] flex-col items-center justify-center px-6 text-center sm:h-[340px] lg:h-[420px]">
+                  <BrandMark className="h-28 w-28 drop-shadow-2xl sm:h-32 sm:w-32" />
+                  <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.42em] text-aqua-300">
+                    DZ MARINE MARKETPLACE
+                  </p>
+                  <p className="mt-3.5 text-lg font-black leading-8 text-white sm:text-xl">
+                    {t('home.taglineAr')}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold leading-6 text-white/60 ltr:italic rtl:normal">
+                    {t('home.taglineFr')}
+                  </p>
+                </div>
 
                 <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-2.5 py-1.5 text-[10px] font-bold text-white backdrop-blur">

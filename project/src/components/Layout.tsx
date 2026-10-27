@@ -10,6 +10,7 @@ import { useUi, type Lang } from '@/lib/i18n';
 import { isAdminTeamMember } from '@/lib/adminPermissions';
 import { supabase } from '@/lib/supabase';
 import NotificationsModal from '@/components/NotificationsModal';
+import BrandMark from '@/components/BrandMark';
 
 const langs: { code: Lang; label: string }[] = [
   { code: 'ar', label: 'العربية' },
@@ -183,12 +184,7 @@ export default function Layout() {
         </div>
         <div className="container-page flex h-[74px] items-center gap-2 sm:gap-3">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-            <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-ocean-500 via-ocean-700 to-ocean-950 text-white shadow-pub-lg transition duration-300 group-hover:-rotate-3">
-              <Anchor className="h-6 w-6" />
-              <span className="absolute -bottom-1 flex h-4 w-4 items-center justify-center rounded-full bg-aqua-400 ring-2 ring-white ltr:-right-1 rtl:-left-1 dark:ring-[#0b1118]">
-                <Waves className="h-2.5 w-2.5 text-ocean-950" />
-              </span>
-            </span>
+            <BrandMark className="h-11 w-11 transition duration-300 group-hover:-rotate-3" />
             <span className="flex flex-col leading-none">
               <span className="text-[19px] font-extrabold tracking-tight text-slate-900 dark:text-white">DZ Marine</span>
               <span className="mt-1 hidden text-[9px] font-bold uppercase tracking-[0.16em] text-ocean-600 sm:block dark:text-aqua-300">
@@ -448,12 +444,7 @@ export default function Layout() {
           >
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 dark:border-white/10">
               <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
-                <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-ocean-500 via-ocean-700 to-ocean-950 text-white">
-                  <Anchor className="h-5 w-5" />
-                  <span className="absolute -bottom-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-aqua-400 ring-2 ring-white ltr:-right-1 rtl:-left-1 dark:ring-[#0b1118]">
-                    <Waves className="h-2 w-2 text-ocean-950" />
-                  </span>
-                </span>
+                <BrandMark className="h-10 w-10" />
                 <span className="flex flex-col leading-none">
                   <span className="text-base font-extrabold text-slate-900 dark:text-white">DZ Marine</span>
                   <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ocean-600 dark:text-aqua-300">
@@ -652,9 +643,7 @@ export default function Layout() {
           <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-aqua-300 ring-1 ring-white/15">
-                  <Anchor className="h-5 w-5" />
-                </span>
+                <BrandMark className="h-11 w-11" />
                 <span className="flex flex-col leading-none">
                   <span className="text-lg font-extrabold text-white">DZ Marine</span>
                   <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.16em] text-aqua-300">

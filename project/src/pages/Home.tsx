@@ -11,11 +11,10 @@ import {
   LayoutGrid,
   LifeBuoy,
   MapPin,
-  PlusCircle,
+  Plus,
   Search,
   ShieldCheck,
   Ship,
-  Sparkles,
   Star,
   Store as StoreIcon,
   Waves,
@@ -299,15 +298,6 @@ export default function Home() {
                   </p>
                 </div>
 
-                <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-2.5 py-1.5 text-[10px] font-bold text-white backdrop-blur">
-                    <ShieldCheck className="h-3.5 w-3.5 text-aqua-300" /> {t('home.trustedBadge')}
-                  </span>
-                  <span className="hidden items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-ocean-900 shadow-sm backdrop-blur sm:inline-flex">
-                    <LifeBuoy className="h-3.5 w-3.5 text-aqua-600" /> 1054
-                  </span>
-                </div>
-
                 <div className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-4 sm:bottom-4">
                   {featuredHighlight ? (
                     <Link
@@ -574,50 +564,6 @@ export default function Home() {
         </section>
       )}
 
-      {/* ================= Sell CTA ================= */}
-      <section className="container-page py-9 sm:py-12">
-        <div className="relative grid overflow-hidden rounded-[2rem] border border-ocean-100 bg-gradient-to-br from-ocean-50 via-white to-aqua-50 p-5 shadow-pub-lg dark:border-white/10 dark:from-[#0a1620] dark:via-[#0b1118] dark:to-[#08201f] sm:p-8 lg:grid-cols-[1fr_340px] lg:items-center lg:gap-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-20 h-56 w-56 rounded-full border border-ocean-200/50 ltr:-right-10 rtl:-left-10 dark:border-white/5"
-          />
-          <div className="relative min-w-0">
-            <p className="pub-eyebrow flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" /> {t('home.ctaEyebrow')}
-            </p>
-            <h2 className="mt-2 text-xl font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]">
-              {t('home.ctaTitle')}
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 dark:text-slate-400">{t('home.ctaDesc')}</p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link to="/create-listing" className="btn-primary !rounded-full px-5">
-                <PlusCircle className="h-4 w-4" /> {t('nav.addListing')}
-              </Link>
-              <Link to="/stores" className="btn-secondary !rounded-full px-5">
-                <StoreIcon className="h-4 w-4" /> {t('stores.title')}
-              </Link>
-              {!profile && (
-                <Link to="/signup" className="btn-secondary !rounded-full px-5">
-                  {t('auth.signup')}
-                </Link>
-              )}
-            </div>
-          </div>
-
-          <div className="relative mt-5 hidden overflow-hidden rounded-2xl lg:mt-0 lg:block">
-            <img
-              src="/images/cta-marine.jpg"
-              alt=""
-              loading="lazy"
-              className="h-48 w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ocean-950/65 via-ocean-950/5 to-transparent" />
-            <span className="absolute bottom-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-ocean-900 backdrop-blur ltr:left-3 rtl:right-3">
-              <ShieldCheck className="h-3.5 w-3.5 text-aqua-600" /> {t('shell.verifiedListings')}
-            </span>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -150,30 +150,6 @@ export default function Layout() {
         </div>
       )}
 
-      {/* Marine emergency strip */}
-      <div className="pub-topbar text-white">
-        <div className="container-page flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 text-[11px] font-medium">
-          <a href="tel:1054" className="inline-flex items-center gap-2 transition hover:text-aqua-200">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-aqua-400 opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-aqua-300" />
-            </span>
-            <LifeBuoy className="h-3.5 w-3.5 text-aqua-300" />
-            <span className="font-bold">{t('shell.hotline')}</span>
-            <span className="text-white/30">•</span>
-            <span className="text-white/70">{t('shell.available')}</span>
-          </a>
-          <div className="hidden items-center gap-4 text-white/70 sm:flex">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-aqua-300" />
-              {t('shell.trusted')}
-            </span>
-            <span className="h-3 w-px bg-white/15" aria-hidden="true" />
-            <Link to="/privacy" className="transition hover:text-white">{t('footer.privacy')}</Link>
-            <Link to="/terms" className="transition hover:text-white">{t('footer.terms')}</Link>
-          </div>
-        </div>
-      </div>
 
       <header className="pub-header-surface sticky top-0 z-50 border-b border-slate-200/80 shadow-[0_12px_36px_-30px_rgb(11_42_64_/_0.5)] dark:border-white/10">
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5" aria-hidden="true">

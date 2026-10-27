@@ -173,37 +173,39 @@ export default function Home() {
   return (
     <div>
       {/* ================= Hero ================= */}
-      <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-white via-foam-50 to-foam-100 dark:border-white/5 dark:from-[#071019] dark:via-[#060d14] dark:to-[#05080c]">
+      <section
+        className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-white via-foam-50 to-foam-100 dark:border-white/5 dark:from-[#071019] dark:via-[#050a10] dark:to-[#04070b]"
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(63,191,186,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(47,146,198,0.12),transparent_50%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(63,191,186,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(47,146,198,0.10),transparent_50%)]"
         />
         <Waves
           aria-hidden="true"
-          className="animate-float-slow pointer-events-none absolute -bottom-16 h-64 w-64 text-ocean-200/30 ltr:-left-20 rtl:-right-20 dark:text-aqua-500/5"
+          className="animate-float-slow pointer-events-none absolute -bottom-20 h-72 w-72 text-ocean-200/30 ltr:-left-24 rtl:-right-24 dark:text-aqua-500/5"
         />
 
-        <div className="container-page relative py-8 sm:py-11 lg:py-14">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12">
-            <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200/80 bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-ocean-700 shadow-pub backdrop-blur dark:border-aqua-500/20 dark:bg-aqua-500/10 dark:text-aqua-300">
+        <div className="container-page relative py-10 sm:py-14 lg:py-20">
+          <div className="grid items-start gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-14">
+            <div className="min-w-0 pt-2 sm:pt-0 lg:pt-6">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200/70 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ocean-700 shadow-pub backdrop-blur dark:border-aqua-500/25 dark:bg-aqua-500/12 dark:text-aqua-300">
                 <ShieldCheck className="h-3.5 w-3.5" /> {t('home.eyebrow')}
               </span>
 
-              <h1 className="mt-4 text-[32px] font-black leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-[44px] lg:text-[50px]">
-                {t('home.heroTitleTop')}
-                <span className="mt-1 block text-ocean-700 dark:text-aqua-300">
+              <h1 className="mt-5 text-[38px] font-black leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-[52px] lg:text-[60px]">
+                <span className="block">{t('home.heroTitleTop')}</span>
+                <span className="block mt-1 text-ocean-600 dark:text-aqua-300">
                   {t('home.heroTitleAccent')}
                 </span>
               </h1>
 
-              <p className="mt-3 max-w-xl text-sm leading-7 text-slate-500 dark:text-slate-400 sm:text-[15px]">
+              <p className="mt-5 max-w-xl text-sm leading-8 text-slate-600 dark:text-slate-400 sm:text-[15px]">
                 {t('home.heroSub')}
               </p>
 
               <form
                 role="search"
-                className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-pub-lg dark:border-white/10 dark:bg-[#0b1118] sm:flex sm:items-center sm:gap-1.5"
+                className="mt-8 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-pub-xl dark:border-white/10 dark:bg-[#0b1118] sm:flex sm:items-center sm:gap-1.5"
                 onSubmit={(event) => {
                   event.preventDefault();
                   const term = search.trim();
@@ -220,7 +222,7 @@ export default function Home() {
                     className="h-12 w-full rounded-xl border-0 bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0 ltr:pl-10 rtl:pr-10 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
-                <button type="submit" className="btn-primary mt-1.5 h-12 w-full !rounded-xl px-6 sm:mt-0 sm:w-auto">
+                <button type="submit" className="btn-primary mt-1.5 h-12 w-full !rounded-xl px-7 sm:mt-0 sm:w-auto">
                   <Search className="h-4 w-4 sm:hidden" />
                   {t('shell.search')}
                 </button>
@@ -246,93 +248,123 @@ export default function Home() {
                 </div>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-slate-200/80 pt-5 dark:border-white/5">
+              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-slate-200/80 pt-6 dark:border-white/5">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-xl font-black tracking-tight text-ocean-950 dark:text-white sm:text-2xl">
+                  <span className="text-2xl font-black tracking-tight text-ocean-950 dark:text-white">
                     {countListings > 0 ? countListings.toLocaleString() : '—'}
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t('home.statListings')}</span>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {t('home.statListings')}
+                  </span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-xl font-black tracking-tight text-ocean-950 dark:text-white sm:text-2xl">
+                  <span className="text-2xl font-black tracking-tight text-ocean-950 dark:text-white">
                     {categories.length > 0 ? categories.length : '—'}
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t('home.statCategories')}</span>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {t('home.statCategories')}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <LifeBuoy className="h-4 w-4 text-aqua-600 dark:text-aqua-400" />
-                  <span className="text-xl font-black tracking-tight text-ocean-950 dark:text-white sm:text-2xl">1054</span>
-                  <span className="max-w-[100px] text-[11px] font-medium leading-4 text-slate-500 dark:text-slate-400">{t('home.statRescue')}</span>
+                  <span className="text-2xl font-black tracking-tight text-ocean-950 dark:text-white">1054</span>
+                  <span className="max-w-[110px] text-[11px] font-medium leading-5 text-slate-500 dark:text-slate-400">
+                    {t('home.statRescue')}
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[540px] lg:mx-0 lg:max-w-none">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-3 rounded-[2.5rem] bg-gradient-to-br from-aqua-200/50 via-ocean-100/30 to-sand-200/40 blur-2xl dark:from-aqua-500/10 dark:via-ocean-500/10 dark:to-sand-500/10"
-              />
-              {/* Brand panel — the platform logo replaces the old photo */}
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-[#0B3B5C] via-ocean-950 to-[#052530] shadow-pub-lg dark:border-white/10">
+            <div className="relative mx-auto w-full max-w-[560px] lg:mx-0 lg:max-w-none">
+              {/* Featured banner card */}
+              <div className="relative overflow-hidden rounded-[2.25rem] border border-white/70 bg-white shadow-pub-lg dark:border-white/10 dark:bg-[#0b1118] dark:shadow-[0_0_0_1px_rgb(255_255_255_/_0_._04)]">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 opacity-[0.15]"
-                  style={{
-                    backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.5) 1px, transparent 0)',
-                    backgroundSize: '26px 26px',
-                  }}
+                  className="absolute -top-16 -left-16 h-64 w-64 rounded-full bg-aqua-400/20 blur-[100px] ltr:translate-x-[-20%] rtl:translate-x-[20%]"
                 />
-                <div aria-hidden="true" className="absolute -top-20 h-80 w-80 rounded-full bg-aqua-400/20 blur-3xl ltr:-right-16 rtl:-left-16" />
-                <div aria-hidden="true" className="absolute -bottom-24 h-80 w-80 rounded-full bg-[#118A7E]/25 blur-3xl ltr:-left-20 rtl:-right-20" />
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-ocean-500/15 blur-[100px] ltr:translate-x-[20%] rtl:translate-x-[-20%]"
+                />
+                <div className="relative p-7 sm:p-9">
+                  <div className="flex items-start gap-3 mb-4">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ocean-50 text-ocean-600 dark:bg-aqua-500/10 dark:text-aqua-300">
+                      <Star className="h-4 w-4" />
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-ocean-100 bg-ocean-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-ocean-700 shadow-pub dark:border-aqua-500/20 dark:bg-aqua-500/10 dark:text-aqua-300">
+                      {t('listing.featuredBadge')}
+                    </span>
+                  </div>
 
-                <div className="relative flex h-[280px] flex-col items-center justify-center px-6 text-center sm:h-[340px] lg:h-[420px]">
-                  <BrandMark className="h-28 w-28 drop-shadow-2xl sm:h-32 sm:w-32" />
-                  <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.42em] text-aqua-300">
-                    DZ MARINE MARKETPLACE
-                  </p>
-                  <p className="mt-3.5 text-lg font-black leading-8 text-white sm:text-xl">
-                    {t('home.taglineAr')}
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold leading-6 text-white/60 ltr:italic rtl:normal">
-                    {t('home.taglineFr')}
-                  </p>
-                </div>
+                  <h2 className="text-xl font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+                    {featuredHighlight?.title || t('home.featured')}
+                  </h2>
 
-                <div className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-4 sm:bottom-4">
-                  {featuredHighlight && (
-                    <Link
-                      to={`/listings/${featuredHighlight.id}`}
-                      className="group flex items-center gap-2.5 rounded-2xl border border-white/50 bg-white/95 p-2.5 shadow-pub-lg backdrop-blur transition hover:bg-white dark:border-white/15 dark:bg-[#0b1118]/95 dark:hover:bg-[#0e1721]"
-                    >
-                      {featuredHighlight.listing_images?.[0]?.url ? (
-                        <img
-                          src={featuredHighlight.listing_images[0].url}
-                          alt={featuredHighlight.title}
-                          className="h-14 w-16 shrink-0 rounded-xl object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl bg-ocean-50 text-ocean-500 dark:bg-white/5 dark:text-aqua-400">
-                          <Ship className="h-5 w-5" />
+                  <p className="mt-2.5 text-sm leading-6 text-slate-500 dark:text-slate-400 sm:text-[14px]">
+                    {featuredHighlight?.description || t('home.featuredDesc')}
+                  </p>
+
+                  <div className="mt-6 pt-4 border-t border-slate-100/50 dark:border-white/5">
+                    <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                      {featuredHighlight?.categories ? (
+                        <span className="flex items-center gap-1.5 rounded-full border border-ocean-100 bg-ocean-50 px-2.5 py-1 text-[10px] font-bold text-ocean-600 shadow-pub dark:border-aqua-500/20 dark:bg-aqua-500/10 dark:text-aqua-300">
+                          {localizeName(featuredHighlight.categories, lang)}
                         </span>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="line-clamp-1 text-[9px] font-bold uppercase tracking-[0.1em] text-ocean-600 dark:text-aqua-300">
-                          {featuredHighlight.categories ? localizeName(featuredHighlight.categories, lang) : t('listing.featuredBadge')}
-                        </p>
-                        <p className="mt-0.5 line-clamp-1 text-xs font-bold text-slate-800 dark:text-slate-100">
-                          {featuredHighlight.title}
-                        </p>
-                        <p className="mt-0.5 text-sm font-extrabold leading-none text-ocean-800 dark:text-aqua-200">
-                          {featuredHighlight.price != null
-                            ? `${Number(featuredHighlight.price).toLocaleString()} ${t('common.dzd')}`
-                            : t('create.free')}
-                        </p>
-                      </div>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ocean-50 text-ocean-700 transition group-hover:bg-ocean-700 group-hover:text-white dark:bg-white/5 dark:text-aqua-300 dark:group-hover:bg-aqua-500 dark:group-hover:text-ocean-950">
-                        <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+                      ) : null}
+                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500 dark:border-white/10 dark:bg-[#0b1118]/50 dark:text-slate-400">
+                        {featuredHighlight?.condition === 'new' ? t('listings.new') : t('listings.used')}
                       </span>
-                    </Link>
-                  )}
+                    </div>
+                    <div className="flex items-end gap-2">
+                      <span className="text-2xl font-extrabold leading-none text-ocean-800 dark:text-aqua-200">
+                        {featuredHighlight?.price != null ? Number(featuredHighlight.price).toLocaleString() : t('create.free')}
+                        <span className="ml-1 text-sm font-bold text-slate-400 dark:text-slate-500">{t('common.dzd')}</span>
+                      </span>
+                      <Link
+                        to={`/listings/${featuredHighlight.id}`}
+                        className="ml-auto flex h-9 w-9 items-center justify-center rounded-full bg-ocean-700 text-white shadow-sm transition hover:bg-ocean-800 dark:bg-aqua-500 dark:hover:bg-aqua-600"
+                      >
+                        <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 lg:mt-0 lg:ml-8">
+                {/* Brand mark panel */}
+                <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-[#0B3B5C] via-ocean-950 to-[#052530] shadow-pub-lg dark:border-white/10">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-[0.12]"
+                    style={{
+                      backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+                      backgroundSize: '24px 24px',
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute -top-24 h-80 w-80 rounded-full bg-aqua-400/20 blur-3xl ltr:-right-16 rtl:-left-16"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-24 h-80 w-80 rounded-full bg-[#118A7E]/25 blur-3xl ltr:-left-20 rtl:-right-20"
+                  />
+
+                  <div className="relative flex h-[300px] flex-col items-center justify-center px-6 text-center sm:h-[340px] lg:h-[380px]">
+                    <BrandMark className="h-30 w-30 drop-shadow-2xl sm:h-36 sm:w-36" />
+                    <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.42em] text-aqua-300">
+                      DZ MARINE MARKETPLACE
+                    </p>
+                    <p className="mt-4 text-lg font-black leading-8 text-white sm:text-xl">
+                      {t('home.taglineAr')}
+                    </p>
+                    {lang !== 'ar' && (
+                      <p className="mt-0.5 text-sm font-semibold leading-6 text-white/60 ltr:italic rtl:normal">
+                        {t('home.taglineFr')}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

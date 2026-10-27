@@ -97,40 +97,78 @@ export default function Directory() {
         </div>
       </section>
 
-      <div
-        className="mt-6 flex gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-5"
-        role="tablist"
-        aria-label={t('dir.title')}
-      >
-        {TABS.map((tabDef) => {
-          const active = tab === tabDef.key;
-          return (
-            <button
-              key={tabDef.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(tabDef.key)}
-              className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-3 text-xs font-bold transition sm:text-[13px] ${
-                active
-                  ? 'border-ocean-700 bg-ocean-700 text-white shadow-pub'
-                  : 'border-slate-200/90 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-ocean-200 hover:bg-ocean-50 hover:text-ocean-800 dark:border-white/10 dark:bg-[#0b1118] dark:text-slate-300 dark:hover:border-aqua-500/30 dark:hover:bg-aqua-500/10 dark:hover:text-aqua-200'
-              }`}
-            >
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                  active ? 'bg-white/15 text-white' : 'bg-ocean-50 text-ocean-600 dark:bg-white/5 dark:text-aqua-300'
+      {/* Sidebar layout: categories on the side (large screens) */}
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        {/* Mobile: horizontal chips */}
+        <div
+          className="flex gap-2 overflow-x-auto pb-1 lg:hidden"
+          role="tablist"
+          aria-label={t('dir.title')}
+        >
+          {TABS.map((tabDef) => {
+            const active = tab === tabDef.key;
+            return (
+              <button
+                key={tabDef.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(tabDef.key)}
+                className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-3 text-xs font-bold transition ${
+                  active
+                    ? 'border-ocean-700 bg-ocean-700 text-white shadow-pub'
+                    : 'border-slate-200/90 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-ocean-200 hover:bg-ocean-50 hover:text-ocean-800 dark:border-white/10 dark:bg-[#0b1118] dark:text-slate-300 dark:hover:border-aqua-500/30 dark:hover:bg-aqua-500/10 dark:hover:text-aqua-200'
                 }`}
               >
-                <tabDef.icon className="h-3.5 w-3.5" />
-              </span>
-              <span className="truncate">{t(tabDef.labelKey)}</span>
-            </button>
-          );
-        })}
-      </div>
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                    active ? 'bg-white/15 text-white' : 'bg-ocean-50 text-ocean-600 dark:bg-white/5 dark:text-aqua-300'
+                  }`}
+                >
+                  <tabDef.icon className="h-3.5 w-3.5" />
+                </span>
+                <span className="truncate">{t(tabDef.labelKey)}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="mb-4 mt-7 flex flex-wrap items-end justify-between gap-3">
+        {/* Desktop: vertical category sidebar */}
+        <aside className="hidden lg:block lg:sticky lg:top-24" aria-label={t('dir.title')}>
+          <nav
+            role="tablist"
+            aria-orientation="vertical"
+            className="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-pub dark:border-white/10 dark:bg-[#0b1118]"
+          >
+            {TABS.map((tabDef) => {
+              const active = tab === tabDef.key;
+              return (
+                <button
+                  key={tabDef.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(tabDef.key)}
+                  className={`pub-nav-link w-full !justify-start !rounded-xl ${
+                    active ? 'is-active' : ''
+                  }`}
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                      active ? 'bg-ocean-700/10 text-ocean-700 dark:bg-aqua-500/15 dark:text-aqua-300' : 'bg-ocean-50 text-ocean-600 dark:bg-white/5 dark:text-aqua-300'
+                    }`}
+                  >
+                    <tabDef.icon className="h-4 w-4" />
+                  </span>
+                  <span className="truncate">{t(tabDef.labelKey)}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <section className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="pub-eyebrow">{t('nav.directory')}</p>
           <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">{t(activeTab.labelKey)}</h2>
@@ -234,6 +272,8 @@ export default function Directory() {
           ))}
         </div>
       )}
+        </section>
+      </div>
     </div>
   );
 }

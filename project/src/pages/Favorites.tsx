@@ -84,10 +84,19 @@ export default function Favorites() {
     <div className="container-page py-8">
       <div className="mb-6 flex items-center gap-2">
         <BackArrow />
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t('dashboard.favorites')}</h1>
+        <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">{t('dashboard.favorites')}</h1>
       </div>
       {listings.length === 0 ? (
-        <div className="card p-10 text-center text-slate-500 dark:text-slate-400">{t('listings.noResults')}</div>
+        <div className="card mx-auto flex max-w-xl flex-col items-center gap-3 p-12 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-400 ring-1 ring-rose-100 dark:bg-rose-500/10 dark:ring-rose-500/20">
+            <Heart className="h-7 w-7" />
+          </span>
+          <p className="text-base font-bold text-slate-700 dark:text-slate-200">{t('listings.noResults')}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('home.heroSub')}</p>
+          <Link to="/listings" className="btn-primary mt-1 !rounded-full px-5">
+            {t('nav.listings')}
+          </Link>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {listings.map((l) => (

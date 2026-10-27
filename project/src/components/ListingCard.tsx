@@ -17,13 +17,13 @@ export function ListingCardSkeleton() {
       aria-hidden="true"
       className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-pub dark:border-white/10 dark:bg-[#0b1118]"
     >
-      <div className="aspect-[4/3] animate-pulse bg-slate-200/75 dark:bg-white/5" />
+      <div className="skeleton aspect-[4/3] !rounded-none" />
       <div className="space-y-2 p-3">
-        <div className="h-2 w-1/3 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
-        <div className="h-3 w-5/6 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
-        <div className="h-3 w-2/3 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
-        <div className="h-4 w-1/2 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
-        <div className="mt-2 h-2.5 w-3/4 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
+        <div className="skeleton h-2 w-1/3 !rounded-full" />
+        <div className="skeleton h-3 w-5/6 !rounded-full" />
+        <div className="skeleton h-3 w-2/3 !rounded-full" />
+        <div className="skeleton h-4 w-1/2 !rounded-full" />
+        <div className="skeleton mt-2 h-2.5 w-3/4 !rounded-full" />
       </div>
     </div>
   );
@@ -88,7 +88,7 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
           aria-label={`${t('listing.fav')}: ${listing.title}`}
           aria-pressed={Boolean(isFavorite)}
           title={t('listing.fav')}
-          className={`absolute top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/60 shadow-sm backdrop-blur transition duration-200 ltr:right-2 rtl:left-2 ${
+          className={`absolute top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/60 shadow-sm backdrop-blur transition duration-200 hover:scale-110 active:scale-95 ltr:right-2 rtl:left-2 ${
             isFavorite
               ? 'bg-white text-rose-500 dark:border-white/20 dark:bg-ocean-950/90'
               : 'bg-white/90 text-slate-500 hover:text-rose-500 dark:border-white/15 dark:bg-ocean-950/75 dark:text-slate-300 dark:hover:text-rose-400'

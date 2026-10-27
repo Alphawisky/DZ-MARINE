@@ -155,7 +155,15 @@ export default function MyListings() {
   }
 
   if (loading) {
-    return <div className="py-10 text-center">{t('common.loading')}</div>;
+    return (
+      <div className="space-y-4 py-10">
+        <div className="skeleton h-8 w-52" />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="skeleton h-24 w-full" />
+        ))}
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
   }
 
   if (listings.length === 0) {

@@ -182,7 +182,17 @@ export default function Plans() {
   }
 
   if (storeLoading) {
-    return <div className="max-w-4xl py-10 text-center text-slate-500">{t('common.loading')}</div>;
+    return (
+      <div className="max-w-4xl space-y-4 py-10">
+        <div className="skeleton h-8 w-56" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-52 w-full" />
+          ))}
+        </div>
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
   }
 
   if (!store) {

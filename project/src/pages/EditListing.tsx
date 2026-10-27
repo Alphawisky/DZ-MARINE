@@ -81,7 +81,14 @@ export default function EditListing() {
   }
 
   if (loading) {
-    return <div className="container-page py-16 text-center">{t('common.loading')}</div>;
+    return (
+      <div className="container-page mx-auto max-w-3xl space-y-4 py-16">
+        <div className="skeleton h-9 w-64 max-w-full" />
+        <div className="skeleton h-12 w-full" />
+        <div className="skeleton h-40 w-full" />
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
   }
   if (!listing) {
     return <div className="container-page py-16 text-center text-slate-500">{t('listings.noResults')}</div>;

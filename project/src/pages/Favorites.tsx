@@ -50,7 +50,17 @@ export default function Favorites() {
   }
 
   if (authLoading || loading) {
-    return <div className="container-page py-10 text-center">{t('common.loading')}</div>;
+    return (
+      <div className="container-page space-y-4 py-10">
+        <div className="skeleton h-8 w-48" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="skeleton h-64 w-full" />
+          ))}
+        </div>
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
   }
 
   if (!profile) {

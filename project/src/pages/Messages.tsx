@@ -40,7 +40,15 @@ export default function Messages() {
   }, [profile]);
 
   if (loading) {
-    return <div className="container-page py-10 text-center">{t('common.loading')}</div>;
+    return (
+      <div className="container-page max-w-2xl space-y-3 py-10">
+        <div className="skeleton h-8 w-40" />
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton h-16 w-full" />
+        ))}
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
   }
   if (!profile) {
     return (

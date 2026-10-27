@@ -276,7 +276,8 @@ export default function Home() {
             </div>
 
             <div className="relative mx-auto w-full max-w-[560px] lg:mx-0 lg:max-w-none">
-              {/* Featured banner card */}
+              {/* Featured banner card — only when a real featured listing exists */}
+              {featuredHighlight && (
               <div className="relative overflow-hidden rounded-[2.25rem] border border-white/70 bg-white shadow-pub-lg dark:border-white/10 dark:bg-[#0b1118] dark:shadow-[0_0_0_1px_rgb(255_255_255_/_0_._04)]">
                 <div
                   aria-hidden="true"
@@ -297,27 +298,29 @@ export default function Home() {
                   </div>
 
                   <h2 className="text-xl font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-                    {featuredHighlight?.title || t('home.featured')}
+                    {featuredHighlight.title}
                   </h2>
 
-                  <p className="mt-2.5 text-sm leading-6 text-slate-500 dark:text-slate-400 sm:text-[14px]">
-                    {featuredHighlight?.description || t('home.featuredDesc')}
-                  </p>
+                  {featuredHighlight.description && (
+                    <p className="mt-2.5 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-400 sm:text-[14px]">
+                      {featuredHighlight.description}
+                    </p>
+                  )}
 
                   <div className="mt-6 pt-4 border-t border-slate-100/50 dark:border-white/5">
                     <div className="flex flex-wrap items-center gap-2.5 mb-3">
-                      {featuredHighlight?.categories ? (
+                      {featuredHighlight.categories ? (
                         <span className="flex items-center gap-1.5 rounded-full border border-ocean-100 bg-ocean-50 px-2.5 py-1 text-[10px] font-bold text-ocean-600 shadow-pub dark:border-aqua-500/20 dark:bg-aqua-500/10 dark:text-aqua-300">
                           {localizeName(featuredHighlight.categories, lang)}
                         </span>
                       ) : null}
                       <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500 dark:border-white/10 dark:bg-[#0b1118]/50 dark:text-slate-400">
-                        {featuredHighlight?.condition === 'new' ? t('listings.new') : t('listings.used')}
+                        {featuredHighlight.condition === 'new' ? t('listings.new') : t('listings.used')}
                       </span>
                     </div>
                     <div className="flex items-end gap-2">
                       <span className="text-2xl font-extrabold leading-none text-ocean-800 dark:text-aqua-200">
-                        {featuredHighlight?.price != null ? Number(featuredHighlight.price).toLocaleString() : t('create.free')}
+                        {featuredHighlight.price != null ? Number(featuredHighlight.price).toLocaleString() : t('create.free')}
                         <span className="ml-1 text-sm font-bold text-slate-400 dark:text-slate-500">{t('common.dzd')}</span>
                       </span>
                       <Link
@@ -330,8 +333,9 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+              )}
 
-              <div className="mt-7 lg:mt-0 lg:ml-8">
+              <div className={featuredHighlight ? 'mt-7 lg:mt-6' : ''}>
                 {/* Brand mark panel */}
                 <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-[#0B3B5C] via-ocean-950 to-[#052530] shadow-pub-lg dark:border-white/10">
                   <div

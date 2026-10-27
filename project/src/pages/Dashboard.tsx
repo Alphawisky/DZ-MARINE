@@ -17,7 +17,18 @@ export default function Dashboard() {
   ];
 
   if (loading) {
-    return <div className="container-page py-16 text-center">{t('common.loading')}</div>;
+    return (
+      <div className="container-page space-y-4 py-16">
+        <div className="skeleton h-8 w-64 max-w-full" />
+        <div className="skeleton h-24 w-full" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="skeleton h-36 w-full" />
+          ))}
+        </div>
+        <span className="sr-only">{t('common.loading')}</span>
+      </div>
+    );
   }
   if (!profile) {
     return (
@@ -36,18 +47,16 @@ export default function Dashboard() {
           {t('dashboard.title')} — {profile.full_name}
         </h1>
       </div>
-      <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+
+      {/* ---------- Mobile: horizontal chips ---------- */}
+      <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1 lg:hidden no-scrollbar">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}
             end={tab.end}
             className={({ isActive }) =>
-              `flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
-                isActive
-                  ? 'bg-navy-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-              }`
+              `pub-nav-link !bg-white !shadow-pub dark:!bg-[#0b1118] ${isActive ? 'is-active' : ''}`
             }
           >
             <tab.icon className="h-4 w-4" />
@@ -56,15 +65,47 @@ export default function Dashboard() {
         ))}
         <Link
           to="/create-listing"
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-brass-400 px-4 py-2.5 text-sm font-bold text-navy-950 shadow-glow transition hover:bg-brass-300 active:scale-[0.98]"
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-brass-400 px-4 py-2 text-sm font-bold text-navy-950 shadow-glow transition hover:bg-brass-300 active:scale-[0.98]"
         >
           <PlusCircle className="h-4 w-4" />
           {t('nav.addListing')}
         </Link>
       </div>
-      <SubscriptionReminder />
-      <div key={location.pathname} className="animate-fade-in">
-        <Outlet />
+
+      {/* ---------- Large screens: sidebar + content ---------- */}
+      <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <aside className="hidden lg:block lg:sticky lg:top-24">
+          <nav className="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-pub dark:border-white/10 dark:bg-[#0b1118]">
+            {tabs.map((tab) => (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) =>
+                  `pub-nav-link w-full !rounded-xl ${isActive ? 'is-active' : ''}`
+                }
+              >
+                <tab.icon className="h-4 w-4 shrink-0" />
+                {tab.label}
+              </NavLink>
+            ))}
+            <div className="mx-2.5 my-2 h-px bg-slate-100 dark:bg-white/5" aria-hidden="true" />
+            <Link
+              to="/create-listing"
+              className="btn-primary w-full !rounded-xl !justify-start"
+            >
+              <PlusCircle className="h-4 w-4 shrink-0" />
+              {t('nav.addListing')}
+            </Link>
+          </nav>
+        </aside>
+
+        <div className="min-w-0">
+          <SubscriptionReminder />
+          <div key={location.pathname} className="page-fade">
+            <Outlet />
+          </div>
+        </div>
       </div>
     </div>
   );

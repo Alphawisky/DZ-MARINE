@@ -387,19 +387,6 @@ export default function Layout() {
                 {label}
               </NavLink>
             ))}
-            <div className="ms-auto flex shrink-0 items-center gap-3 pe-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-aqua-600 dark:text-aqua-400" />
-                {t('shell.verifiedListings')}
-              </span>
-              <span className="hidden h-3 w-px bg-slate-200 lg:block dark:bg-white/10" aria-hidden="true" />
-              <Link
-                to="/create-listing"
-                className="hidden items-center gap-1 font-semibold text-ocean-700 transition hover:text-ocean-900 lg:inline-flex dark:text-aqua-300 dark:hover:text-aqua-200"
-              >
-                <PlusCircle className="h-3.5 w-3.5" /> {t('shell.sell')}
-              </Link>
-            </div>
           </div>
         </div>
       </header>

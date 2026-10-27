@@ -299,7 +299,7 @@ export default function Home() {
                 </div>
 
                 <div className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-4 sm:bottom-4">
-                  {featuredHighlight ? (
+                  {featuredHighlight && (
                     <Link
                       to={`/listings/${featuredHighlight.id}`}
                       className="group flex items-center gap-2.5 rounded-2xl border border-white/50 bg-white/95 p-2.5 shadow-pub-lg backdrop-blur transition hover:bg-white dark:border-white/15 dark:bg-[#0b1118]/95 dark:hover:bg-[#0e1721]"
@@ -329,24 +329,6 @@ export default function Home() {
                         </p>
                       </div>
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ocean-50 text-ocean-700 transition group-hover:bg-ocean-700 group-hover:text-white dark:bg-white/5 dark:text-aqua-300 dark:group-hover:bg-aqua-500 dark:group-hover:text-ocean-950">
-                        <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
-                      </span>
-                    </Link>
-                  ) : (
-                    <Link
-                      to="/listings"
-                      className="group flex items-center gap-2.5 rounded-2xl border border-white/50 bg-white/95 p-2.5 shadow-pub-lg backdrop-blur transition hover:bg-white dark:border-white/15 dark:bg-[#0b1118]/95"
-                    >
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-ocean-50 text-ocean-600 dark:bg-white/5 dark:text-aqua-300">
-                        <Ship className="h-5 w-5" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{t('home.latest')}</p>
-                        <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                          {countListings} {t('home.listingsCount')}
-                        </p>
-                      </div>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ocean-50 text-ocean-700 dark:bg-white/5 dark:text-aqua-300">
                         <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
                       </span>
                     </Link>

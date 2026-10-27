@@ -98,10 +98,10 @@ export default function Directory() {
       </section>
 
       {/* Sidebar layout: categories on the side (large screens) */}
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="mt-6 grid items-start gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
         {/* Mobile: horizontal chips */}
         <div
-          className="flex gap-2 overflow-x-auto pb-1 lg:hidden"
+          className="flex gap-2 overflow-x-auto pb-1 md:hidden"
           role="tablist"
           aria-label={t('dir.title')}
         >
@@ -134,7 +134,7 @@ export default function Directory() {
         </div>
 
         {/* Desktop: vertical category sidebar */}
-        <aside className="hidden lg:block lg:sticky lg:top-24" aria-label={t('dir.title')}>
+        <aside className="hidden md:block md:sticky md:top-24" aria-label={t('dir.title')}>
           <nav
             role="tablist"
             aria-orientation="vertical"

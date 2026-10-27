@@ -49,7 +49,7 @@ export default function Dashboard() {
       </div>
 
       {/* ---------- Mobile: horizontal chips ---------- */}
-      <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1 lg:hidden no-scrollbar">
+      <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1 md:hidden no-scrollbar">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
@@ -73,8 +73,8 @@ export default function Dashboard() {
       </div>
 
       {/* ---------- Large screens: sidebar + content ---------- */}
-      <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="hidden lg:block lg:sticky lg:top-24">
+      <div className="grid items-start gap-6 md:grid-cols-[250px_minmax(0,1fr)]">
+        <aside className="hidden md:block md:sticky md:top-24">
           <nav className="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-pub dark:border-white/10 dark:bg-[#0b1118]">
             {tabs.map((tab) => (
               <NavLink

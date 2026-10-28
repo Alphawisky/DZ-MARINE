@@ -328,21 +328,36 @@ export default function Layout() {
               </Link>
             )}
 
-            {profile && (
-              <div className="relative">
-                <button
-                  onClick={() => setMenuOpen((open) => !open)}
-                  className="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-pub transition hover:border-ocean-200 ltr:pl-1.5 rtl:pr-1.5 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20"
-                  aria-label={t('shell.account')}
-                  aria-expanded={menuOpen}
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ocean-600 to-ocean-950 text-sm font-bold text-white shadow">
-                    {profile.full_name.charAt(0).toUpperCase()}
+            <div className="relative">
+              <button
+                onClick={() => setMenuOpen((open) => !open)}
+                className="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-pub transition hover:border-ocean-200 ltr:pl-1.5 rtl:pr-1.5 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20"
+                aria-label={t('shell.account')}
+                aria-expanded={menuOpen}
+                title={t('shell.account')}
+              >
+                {profile ? (
+                  profile.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt=""
+                      className="h-9 w-9 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ocean-600 to-ocean-950 text-sm font-bold text-white shadow">
+                      {profile.full_name.charAt(0).toUpperCase()}
+                    </span>
+                  )
+                ) : (
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-ocean-100 bg-foam-100/80 text-ocean-700 transition group-hover:border-ocean-200 dark:border-aqua-500/25 dark:bg-aqua-500/10 dark:text-aqua-300">
+                    <User className="h-[18px] w-[18px]" />
                   </span>
-                  <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${menuOpen ? 'rotate-180' : ''}`} />
-                </button>
+                )}
+                <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${menuOpen ? 'rotate-180' : ''}`} />
+              </button>
 
-                {menuOpen && (
+              {menuOpen && profile && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden="true" />
                     <div className="pub-menu absolute top-full z-50 mt-2 w-64 animate-slide-up overflow-hidden rounded-2xl p-1.5 ltr:right-0 rtl:left-0">
@@ -404,8 +419,27 @@ export default function Layout() {
                     </div>
                   </>
                 )}
+
+                {menuOpen && !profile && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+                    <div className="pub-menu absolute top-full z-50 mt-2 w-56 animate-slide-up overflow-hidden rounded-2xl p-1.5 ltr:right-0 rtl:left-0">
+                      <div className="border-b border-slate-100 px-3.5 py-3 dark:border-white/10">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">{t('shell.account')}</p>
+                        <p className="mt-0.5 text-xs text-slate-400">{t('shell.tagline')}</p>
+                      </div>
+                      <div className="p-1">
+                        <Link to="/login" onClick={() => setMenuOpen(false)} className="pub-account-link">
+                          <User className="h-4 w-4" /> {t('auth.login')}
+                        </Link>
+                        <Link to="/signup" onClick={() => setMenuOpen(false)} className="pub-account-link">
+                          <Sparkles className="h-4 w-4" /> {t('auth.signup')}
+                        </Link>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
-            )}
 
             <button
               className="pub-icon-btn !h-8 !w-8 md:hidden"

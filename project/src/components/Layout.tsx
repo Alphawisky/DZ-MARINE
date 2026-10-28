@@ -216,21 +216,21 @@ export default function Layout() {
             </button>
           </form>
 
-          <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
+          <div className="ms-auto flex items-center gap-1 sm:gap-1.5">
             <button
               onClick={() => setSearchOpen((open) => !open)}
-              className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10 lg:hidden"
+              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10 lg:hidden"
               aria-label={t('shell.search')}
               aria-expanded={searchOpen}
               title={t('shell.search')}
             >
-              <Search className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
+              <Search className="h-[17px] w-[17px]" />
             </button>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setLangOpen((open) => !open)}
-                className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub transition hover:border-ocean-200 ltr:pl-1.5 ltr:pr-1 rtl:pr-1.5 rtl:pl-1 sm:gap-1.5 sm:ltr:pl-2 sm:ltr:pr-1.5 sm:rtl:pr-2 sm:rtl:pl-1.5 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20"
+                className="flex h-9 items-center gap-1 rounded-full border border-slate-200 bg-white/70 px-1.5 shadow-pub transition hover:border-ocean-200 sm:h-10 sm:gap-1.5 sm:px-2 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20"
                 aria-label={t('shell.language')}
                 aria-expanded={langOpen}
                 title={t('shell.language')}
@@ -275,11 +275,11 @@ export default function Layout() {
             </div>
             <button
               onClick={toggleTheme}
-              className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10"
+              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
               aria-label={t('admin.toggleTheme')}
               title={t('admin.toggleTheme')}
             >
-              {theme === 'light' ? <Moon className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" /> : <Sun className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />}
+              {theme === 'light' ? <Moon className="h-[17px] w-[17px]" /> : <Sun className="h-[17px] w-[17px]" />}
             </button>
 
             {profile && (
@@ -288,19 +288,19 @@ export default function Layout() {
                   <>
                     <Link
                       to="/messages"
-                      className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10"
+                      className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
                       aria-label={t('msg.title')}
                       title={t('msg.title')}
                     >
-                      <MessageSquare className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
+                      <MessageSquare className="h-[17px] w-[17px]" />
                     </Link>
                     <Link
                       to="/favorites"
-                      className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10"
+                      className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
                       aria-label={t('dashboard.favorites')}
                       title={t('dashboard.favorites')}
                     >
-                      <Heart className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
+                      <Heart className="h-[17px] w-[17px]" />
                     </Link>
                   </>
                 )}
@@ -331,7 +331,7 @@ export default function Layout() {
             <div className="relative">
               <button
                 onClick={() => setMenuOpen((open) => !open)}
-                className="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-pub transition hover:border-ocean-200 ltr:pl-1.5 rtl:pr-1.5 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20"
+                className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full transition duration-200 hover:ring-[2.5px] hover:ring-ocean-300/70 sm:h-10 sm:w-10 dark:hover:ring-aqua-500/40"
                 aria-label={t('shell.account')}
                 aria-expanded={menuOpen}
                 title={t('shell.account')}
@@ -341,20 +341,19 @@ export default function Layout() {
                     <img
                       src={profile.avatar_url}
                       alt=""
-                      className="h-9 w-9 rounded-full object-cover"
+                      className="h-full w-full rounded-full object-cover"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ocean-600 to-ocean-950 text-sm font-bold text-white shadow">
+                    <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ocean-600 to-ocean-950 text-sm font-bold text-white shadow-sm">
                       {profile.full_name.charAt(0).toUpperCase()}
                     </span>
                   )
                 ) : (
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-ocean-100 bg-foam-100/80 text-ocean-700 transition group-hover:border-ocean-200 dark:border-aqua-500/25 dark:bg-aqua-500/10 dark:text-aqua-300">
-                    <User className="h-[18px] w-[18px]" />
+                  <span className="flex h-full w-full items-center justify-center border border-slate-200 bg-foam-100/80 text-ocean-700 dark:border-white/10 dark:bg-white/5 dark:text-aqua-300">
+                    <User className="h-[17px] w-[17px]" />
                   </span>
                 )}
-                <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${menuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {menuOpen && profile && (
@@ -442,12 +441,12 @@ export default function Layout() {
               </div>
 
             <button
-              className="pub-icon-btn !h-8 !w-8 md:hidden"
+              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10 md:hidden"
               onClick={() => setMobileOpen((open) => !open)}
               aria-label={mobileOpen ? t('shell.closeMenu') : t('shell.openMenu')}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" />}
+              {mobileOpen ? <X className="h-[17px] w-[17px]" /> : <Menu className="h-[17px] w-[17px]" />}
             </button>
           </div>
         </div>

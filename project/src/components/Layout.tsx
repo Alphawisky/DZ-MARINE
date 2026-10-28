@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
-  ArrowUp, Bell, ChevronDown, Compass, Globe, Heart, Home, LayoutDashboard, LayoutGrid,
+  ArrowUp, Bell, ChevronDown, Compass, Heart, Home, LayoutDashboard, LayoutGrid,
   LifeBuoy, LogOut, Mail, Menu, MessageSquare, Moon, Phone, PlusCircle, Search, ShieldCheck,
   ShoppingBag, Sparkles, Store, Sun, User, X,
 } from 'lucide-react';
+import LanguageFlag from '@/components/LanguageFlag';
 import { useAuth } from '@/lib/auth';
 import { useUi, type Lang } from '@/lib/i18n';
 import { isAdminTeamMember } from '@/lib/adminPermissions';
@@ -195,12 +196,12 @@ export default function Layout() {
 
           <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
             <div className="relative">
-              <div className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub ltr:pl-2 ltr:pr-0.5 rtl:pr-2 rtl:pl-0.5 sm:gap-1 sm:ltr:pl-2.5 sm:ltr:pr-1 sm:rtl:pr-2.5 sm:rtl:pl-1 dark:border-white/10 dark:bg-white/5">
-                <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub ltr:pl-1.5 ltr:pr-0.5 rtl:pr-1.5 rtl:pl-0.5 sm:gap-1 sm:ltr:pl-2 sm:ltr:pr-1 sm:rtl:pr-2 sm:rtl:pl-1 dark:border-white/10 dark:bg-white/5">
+                <LanguageFlag code={lang} />
                 <select
                   value={lang}
                   onChange={(event) => setLang(event.target.value as Lang)}
-                  className="max-w-[58px] cursor-pointer appearance-none bg-transparent py-1 text-[11px] font-semibold text-slate-600 outline-none sm:max-w-[92px] sm:text-xs ltr:pr-2 rtl:pl-2 sm:ltr:pr-3 sm:rtl:pl-3 dark:text-slate-300"
+                  className="max-w-[52px] cursor-pointer appearance-none bg-transparent py-1 text-[11px] font-semibold text-slate-600 outline-none sm:max-w-[92px] sm:text-xs ltr:pr-2 rtl:pl-2 sm:ltr:pr-3 sm:rtl:pl-3 dark:text-slate-300"
                   aria-label={t('shell.language')}
                   title={t('shell.language')}
                 >

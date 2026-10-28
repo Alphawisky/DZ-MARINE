@@ -39,7 +39,7 @@ export default function Home() {
   const { favIds, toggle } = useFavorites();
   const [searchParams, setSearchParams] = useSearchParams();
   const marketRef = useRef<HTMLDivElement | null>(null);
-  const [search, setSearch] = useState('');
+
   const [featured, setFeatured] = useState<Listing[]>([]);
   const [latest, setLatest] = useState<Listing[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -198,33 +198,8 @@ export default function Home() {
                 {t('home.heroSub')}
               </p>
 
-              <form
-                role="search"
-                className="mt-8 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-pub-xl dark:border-white/10 dark:bg-[#0b1118] sm:flex sm:items-center sm:gap-1.5"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const term = search.trim();
-                  navigate(term ? `/listings?q=${encodeURIComponent(term)}` : '/listings');
-                }}
-              >
-                <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-ocean-400 ltr:left-3.5 rtl:right-3.5" />
-                  <input
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder={t('home.searchPlaceholder')}
-                    aria-label={t('home.searchPlaceholder')}
-                    className="h-12 w-full rounded-xl border-0 bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0 ltr:pl-10 rtl:pr-10 dark:text-slate-100 dark:placeholder:text-slate-500"
-                  />
-                </div>
-                <button type="submit" className="btn-primary mt-1.5 h-12 w-full !rounded-xl px-7 sm:mt-0 sm:w-auto">
-                  <Search className="h-4 w-4 sm:hidden" />
-                  {t('shell.search')}
-                </button>
-              </form>
-
               {categories.length > 0 && (
-                <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                <div className="mt-6 flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('home.popular')}</span>
                   {categories.slice(0, 4).map((category) => {
                     const Icon = categoryIcon(category.slug);

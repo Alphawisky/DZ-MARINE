@@ -408,21 +408,6 @@ export default function Layout() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 py-5">
-              <form
-                role="search"
-                onSubmit={handleSearch}
-                className="relative mb-4 flex items-center"
-              >
-                <Search className="pointer-events-none absolute h-4 w-4 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder={t('shell.searchPlaceholder')}
-                  aria-label={t('shell.searchPlaceholder')}
-                  className="pub-search-input h-10 w-full rounded-xl border border-slate-200 bg-foam-100/80 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-ocean-400 focus:bg-white ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:placeholder:text-slate-500"
-                />
-              </form>
               <p className="pub-eyebrow px-2">{t('shell.mainNav')}</p>
               <nav className="mt-2 flex flex-col gap-1">
                 {navItems.map(({ to, label, icon: Icon }) => (
@@ -513,37 +498,6 @@ export default function Layout() {
                   </Link>
                 </div>
               )}
-            </div>
-
-            <div className="border-t border-slate-100 p-4 dark:border-white/10">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('admin.toggleTheme')}</span>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={t('admin.toggleTheme')}
-                  title={t('admin.toggleTheme')}
-                  className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-ocean-200 hover:text-ocean-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
-                >
-                  {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-                </button>
-              </div>
-              <label htmlFor="mobile-language" className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {t('shell.language')}
-              </label>
-              <div className="relative">
-                <Globe className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 ltr:left-3 rtl:right-3" />
-                <select
-                  id="mobile-language"
-                  value={lang}
-                  onChange={(event) => setLang(event.target.value as Lang)}
-                  className="input appearance-none ltr:pl-9 rtl:pr-9"
-                >
-                  {langs.map((l) => (
-                    <option key={l.code} value={l.code}>{l.label}</option>
-                  ))}
-                </select>
-              </div>
             </div>
           </div>
         </div>

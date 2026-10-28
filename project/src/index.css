@@ -249,6 +249,32 @@
     background-color: rgb(255 255 255 / 0.05);
     color: #8ecce8;
   }
+  /* Theme toggle — always-visible circular button in both modes */
+  .pub-theme-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full transition duration-200 active:scale-95;
+    border: 1px solid rgb(225 234 243 / 1);
+    background-color: rgb(248 251 253 / 0.9);
+    color: #1c608c;
+    box-shadow: 0 1px 3px rgb(11 42 64 / 0.08);
+  }
+  .pub-theme-btn:hover {
+    transform: translateY(-1px);
+    border-color: #9fc3dd;
+    background-color: #ffffff;
+    color: #102a40;
+    box-shadow: 0 10px 24px -14px rgb(28 96 140 / 0.45);
+  }
+  .dark .pub-theme-btn {
+    border-color: rgb(255 255 255 / 0.14);
+    background-color: rgb(255 255 255 / 0.07);
+    color: #57b0da;
+  }
+  .dark .pub-theme-btn:hover {
+    border-color: rgb(63 191 186 / 0.55);
+    background-color: rgb(255 255 255 / 0.12);
+    color: #8ecce8;
+    box-shadow: 0 0 22px -8px rgb(63 191 186 / 0.5);
+  }
   .pub-chip {
     @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
     border: 1px solid var(--pub-border);

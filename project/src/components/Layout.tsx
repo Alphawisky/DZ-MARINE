@@ -275,7 +275,7 @@ export default function Layout() {
             </div>
             <button
               onClick={toggleTheme}
-              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
+              className="pub-theme-btn"
               aria-label={t('admin.toggleTheme')}
               title={t('admin.toggleTheme')}
             >

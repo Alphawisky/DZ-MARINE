@@ -342,4 +342,6 @@ export const WILAYAS = [
   'Ouargla','Oran','El Bayadh','Illizi','Bordj Bou Arréridj','Boumerdès','El Tarf','Tindouf','Tissemsilt',
   'El Oued','Khenchela','Souk Ahras','Tipaza','Mila','Aïn Defla','Naâma','Aïn Témouchent','Ghardaïa',
   'Relizane',
+  'Timimoun','Bordj Baji Mokhtar','Ouled Djellal','Béni Abbès','In Salah','In Guezzam','Touggourt','Djanet',
+  'El M’Ghair','El Meniaa',
 ] as const;

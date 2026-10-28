@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   Check,
   ChevronRight,
@@ -11,7 +10,6 @@ import {
   LayoutGrid,
   LifeBuoy,
   MapPin,
-  Plus,
   Search,
   ShieldCheck,
   Ship,
@@ -22,7 +20,6 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
-import { useAuth } from '@/lib/auth';
 import type { Category, Listing, Store } from '@/lib/types';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
 import BrandMark from '@/components/BrandMark';
@@ -34,7 +31,6 @@ import { categoryIcon, categoryTone } from '@/lib/categoryIcons';
 
 export default function Home() {
   const { t, lang } = useUi();
-  const { profile } = useAuth();
   usePageMeta({
     title: `${t('home.heroTitle')} — DZ Marine`,
     description: t('meta.home'),
@@ -396,7 +392,7 @@ export default function Home() {
                 )}
                 <Link
                   to={activeCategory ? `/listings?category=${activeCategory}` : '/listings'}
-                  className="hidden items-center gap-1 text-[10.5px] font-bold text-ocean-700 transition hover:text-ocean-900 sm:inline-flex dark:text-aqua-300 dark:hover:text-aqua-200"
+                  className="inline-flex items-center gap-1 text-[10.5px] font-bold text-ocean-700 transition hover:text-ocean-900 dark:text-aqua-300 dark:hover:text-aqua-200"
                 >
                   {t('home.viewAll')}
                   <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -404,10 +400,10 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar lg:grid lg:grid-cols-9 lg:overflow-visible">
+            <div className="grid grid-cols-3 gap-1.5 pb-1 sm:grid-cols-5 lg:grid-cols-9">
               {loading && categories.length === 0
                 ? Array.from({ length: 9 }).map((_, index) => (
-                    <div key={index} className="h-[82px] min-w-[88px] shrink-0 skeleton lg:min-w-0 lg:shrink" />
+                    <div key={index} className="h-[82px] skeleton" />
                   ))
                 : categories.map((category) => {
                     const Icon = categoryIcon(category.slug);
@@ -420,7 +416,7 @@ export default function Home() {
                         type="button"
                         onClick={() => selectCategory(isActive ? '' : category.slug)}
                         aria-pressed={isActive}
-                        className={`group relative flex min-w-[88px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition duration-200 lg:min-w-0 lg:shrink ${
+                        className={`group relative flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition duration-200 ${
                           isActive
                             ? 'border-ocean-300 bg-ocean-50 text-ocean-900 shadow-sm dark:border-aqua-500/30 dark:bg-aqua-500/10 dark:text-aqua-200'
                             : 'border-transparent bg-foam-50/70 text-slate-600 hover:border-ocean-200 hover:bg-white hover:text-ocean-800 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-white/15 dark:hover:bg-white/[0.05] dark:hover:text-white'

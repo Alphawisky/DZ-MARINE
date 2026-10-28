@@ -48,4 +48,13 @@ describe('security migration contract', () => {
     const sql = migration('20261023124000_expire_listings_service_role.sql');
     expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.expire_listings() TO service_role');
   });
+
+  it('locks conversation participants and the listing after creation', () => {
+    const sql = migration('20261027213526_lock_conversation_participants.sql');
+    expect(sql).toContain('FUNCTION public.protect_conversation_update()');
+    expect(sql).toContain('NEW.buyer_id IS DISTINCT FROM OLD.buyer_id');
+    expect(sql).toContain('NEW.seller_id IS DISTINCT FROM OLD.seller_id');
+    expect(sql).toContain('NEW.listing_id IS DISTINCT FROM OLD.listing_id');
+    expect(sql).toContain('CREATE TRIGGER trg_protect_conversation_update');
+  });
 });

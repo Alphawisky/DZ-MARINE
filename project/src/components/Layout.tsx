@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Anchor, ArrowUp, Bell, ChevronDown, Compass, Globe, Heart, Home, LayoutDashboard, LayoutGrid,
+  ArrowUp, Bell, ChevronDown, Compass, Globe, Heart, Home, LayoutDashboard, LayoutGrid,
   LifeBuoy, LogOut, Mail, Menu, MessageSquare, Moon, Phone, PlusCircle, Search, ShieldCheck,
-  ShoppingBag, Sparkles, Store, Sun, User, Waves, X,
+  ShoppingBag, Sparkles, Store, Sun, User, X,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useUi, type Lang } from '@/lib/i18n';
@@ -191,14 +191,14 @@ export default function Layout() {
             </button>
           </form>
 
-          <div className="ms-auto flex items-center gap-1">
-            <div className="relative hidden md:block">
-              <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub ltr:pl-2.5 ltr:pr-1 rtl:pr-2.5 rtl:pl-1 dark:border-white/10 dark:bg-white/5">
+          <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
+            <div className="relative">
+              <div className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub ltr:pl-2 ltr:pr-0.5 rtl:pr-2 rtl:pl-0.5 sm:gap-1 sm:ltr:pl-2.5 sm:ltr:pr-1 sm:rtl:pr-2.5 sm:rtl:pl-1 dark:border-white/10 dark:bg-white/5">
                 <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <select
                   value={lang}
                   onChange={(event) => setLang(event.target.value as Lang)}
-                  className="max-w-[92px] cursor-pointer appearance-none bg-transparent py-1 text-xs font-semibold text-slate-600 outline-none ltr:pr-3 rtl:pl-3 dark:text-slate-300"
+                  className="max-w-[58px] cursor-pointer appearance-none bg-transparent py-1 text-[11px] font-semibold text-slate-600 outline-none sm:max-w-[92px] sm:text-xs ltr:pr-2 rtl:pl-2 sm:ltr:pr-3 sm:rtl:pl-3 dark:text-slate-300"
                   aria-label={t('shell.language')}
                   title={t('shell.language')}
                 >
@@ -206,16 +206,16 @@ export default function Layout() {
                     <option key={l.code} value={l.code}>{l.label}</option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none -ms-2 h-3 w-3 shrink-0 text-slate-400" />
+                <ChevronDown className="pointer-events-none -ms-2 hidden h-3 w-3 shrink-0 text-slate-400 sm:block" />
               </div>
             </div>
             <button
               onClick={toggleTheme}
-              className="pub-icon-btn hidden min-[360px]:inline-flex"
+              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
               aria-label={t('admin.toggleTheme')}
               title={t('admin.toggleTheme')}
             >
-              {theme === 'light' ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
+              {theme === 'light' ? <Moon className="h-[17px] w-[17px]" /> : <Sun className="h-[17px] w-[17px]" />}
             </button>
 
             {profile && (
@@ -224,19 +224,19 @@ export default function Layout() {
                   <>
                     <Link
                       to="/messages"
-                      className="pub-icon-btn hidden sm:inline-flex"
+                      className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
                       aria-label={t('msg.title')}
                       title={t('msg.title')}
                     >
-                      <MessageSquare className="h-[18px] w-[18px]" />
+                      <MessageSquare className="h-[17px] w-[17px]" />
                     </Link>
                     <Link
                       to="/favorites"
-                      className="pub-icon-btn hidden sm:inline-flex"
+                      className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
                       aria-label={t('dashboard.favorites')}
                       title={t('dashboard.favorites')}
                     >
-                      <Heart className="h-[18px] w-[18px]" />
+                      <Heart className="h-[17px] w-[17px]" />
                     </Link>
                   </>
                 )}

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
-  ArrowUp, Bell, ChevronDown, Compass, Heart, Home, LayoutDashboard, LayoutGrid,
+  ArrowUp, Bell, Check, ChevronDown, Compass, Heart, Home, LayoutDashboard, LayoutGrid,
   LifeBuoy, LogOut, Mail, Menu, MessageSquare, Moon, Phone, PlusCircle, Search, ShieldCheck,
   ShoppingBag, Sparkles, Store, Sun, User, X,
 } from 'lucide-react';
@@ -26,6 +26,7 @@ export default function Layout() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,6 +35,7 @@ export default function Layout() {
   useEffect(() => {
     setMobileOpen(false);
     setMenuOpen(false);
+    setLangOpen(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -196,21 +198,51 @@ export default function Layout() {
 
           <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
             <div className="relative">
-              <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub ltr:pl-1.5 ltr:pr-0.5 rtl:pr-1.5 rtl:pl-0.5 sm:gap-1 sm:ltr:pl-2 sm:ltr:pr-1 sm:rtl:pr-2 sm:rtl:pl-1 dark:border-white/10 dark:bg-white/5">
+              <button
+                type="button"
+                onClick={() => setLangOpen((open) => !open)}
+                className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/70 py-1 shadow-pub transition hover:border-ocean-200 ltr:pl-1.5 ltr:pr-1 rtl:pr-1.5 rtl:pl-1 sm:gap-1.5 sm:ltr:pl-2 sm:ltr:pr-1.5 sm:rtl:pr-2 sm:rtl:pl-1.5 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20"
+                aria-label={t('shell.language')}
+                aria-expanded={langOpen}
+                title={t('shell.language')}
+              >
                 <LanguageFlag code={lang} />
-                <select
-                  value={lang}
-                  onChange={(event) => setLang(event.target.value as Lang)}
-                  className="max-w-[52px] cursor-pointer appearance-none bg-transparent py-1 text-[11px] font-semibold text-slate-600 outline-none sm:max-w-[92px] sm:text-xs ltr:pr-2 rtl:pl-2 sm:ltr:pr-3 sm:rtl:pl-3 dark:text-slate-300"
-                  aria-label={t('shell.language')}
-                  title={t('shell.language')}
-                >
-                  {langs.map((l) => (
-                    <option key={l.code} value={l.code}>{l.label}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none -ms-2 hidden h-3 w-3 shrink-0 text-slate-400 sm:block" />
-              </div>
+                <span className="max-w-[44px] truncate text-[11px] font-semibold text-slate-600 sm:max-w-none sm:text-xs dark:text-slate-300">
+                  {langs.find((l) => l.code === lang)?.label}
+                </span>
+                <ChevronDown className={`h-3 w-3 text-slate-400 transition duration-200 ${langOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {langOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setLangOpen(false)} aria-hidden="true" />
+                  <div
+                    role="menu"
+                    className="pub-menu absolute top-full z-50 mt-2 w-44 animate-slide-up overflow-hidden rounded-2xl p-1.5 ltr:right-0 rtl:left-0"
+                  >
+                    {langs.map((l) => (
+                      <button
+                        key={l.code}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setLang(l.code);
+                          setLangOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-150 ${
+                          lang === l.code
+                            ? 'bg-ocean-50 text-ocean-800 dark:bg-aqua-500/10 dark:text-aqua-300'
+                            : 'text-slate-600 hover:bg-foam-100 hover:text-ocean-800 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                        }`}
+                      >
+                        <LanguageFlag code={l.code} className="h-4 w-4" />
+                        <span className="flex-1 text-start">{l.label}</span>
+                        {lang === l.code && <Check className="h-4 w-4 shrink-0" />}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
             <button
               onClick={toggleTheme}

@@ -158,11 +158,13 @@ export default function Layout() {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="container-page flex h-[74px] items-center gap-2 sm:gap-3">
-          <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-            <BrandMark className="h-11 w-11 transition duration-300 group-hover:-rotate-3" />
+        <div className="container-page flex h-14 items-center gap-1 sm:gap-3 sm:h-[74px]">
+          <Link to="/" className="group flex shrink-0 items-center gap-2">
+            <BrandMark className="h-8 w-8 transition duration-300 group-hover:-rotate-3 sm:h-11 sm:w-11" />
             <span className="flex flex-col leading-none">
-              <span className="text-[19px] font-extrabold tracking-tight text-slate-900 dark:text-white">DZ Marine</span>
+              <span className="text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-[19px]">
+                DZ Marine
+              </span>
               <span className="mt-1 hidden text-[9px] font-bold uppercase tracking-[0.16em] text-ocean-600 sm:block dark:text-aqua-300">
                 {t('shell.tagline')}
               </span>
@@ -211,11 +213,11 @@ export default function Layout() {
             </div>
             <button
               onClick={toggleTheme}
-              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
+              className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10"
               aria-label={t('admin.toggleTheme')}
               title={t('admin.toggleTheme')}
             >
-              {theme === 'light' ? <Moon className="h-[17px] w-[17px]" /> : <Sun className="h-[17px] w-[17px]" />}
+              {theme === 'light' ? <Moon className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" /> : <Sun className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />}
             </button>
 
             {profile && (
@@ -224,19 +226,19 @@ export default function Layout() {
                   <>
                     <Link
                       to="/messages"
-                      className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
+                      className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10"
                       aria-label={t('msg.title')}
                       title={t('msg.title')}
                     >
-                      <MessageSquare className="h-[17px] w-[17px]" />
+                      <MessageSquare className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
                     </Link>
                     <Link
                       to="/favorites"
-                      className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10"
+                      className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10"
                       aria-label={t('dashboard.favorites')}
                       title={t('dashboard.favorites')}
                     >
-                      <Heart className="h-[17px] w-[17px]" />
+                      <Heart className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
                     </Link>
                   </>
                 )}
@@ -343,40 +345,20 @@ export default function Layout() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link to="/login" className="btn-ghost hidden !px-3 !py-2 sm:inline-flex">{t('auth.login')}</Link>
-                <Link to="/signup" className="btn-primary hidden !rounded-full !px-4 !py-2 whitespace-nowrap min-[360px]:inline-flex">{t('auth.signup')}</Link>
+                <Link to="/login" className="btn-ghost hidden !px-2.5 !py-1.5 text-xs sm:inline-flex sm:!px-3 sm:!py-2 sm:text-sm">{t('auth.login')}</Link>
+                <Link to="/signup" className="btn-primary hidden !rounded-full !px-3 !py-1.5 text-xs whitespace-nowrap sm:!px-4 sm:!py-2 sm:text-sm min-[360px]:inline-flex">{t('auth.signup')}</Link>
               </div>
             )}
 
             <button
-              className="pub-icon-btn md:hidden"
+              className="pub-icon-btn !h-8 !w-8 md:hidden"
               onClick={() => setMobileOpen((open) => !open)}
               aria-label={mobileOpen ? t('shell.closeMenu') : t('shell.openMenu')}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" />}
             </button>
           </div>
-        </div>
-
-        <div className="container-page pb-3 lg:hidden">
-          <form role="search" onSubmit={handleSearch} className="relative flex items-center">
-            <Search className="pointer-events-none absolute h-4 w-4 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder={t('shell.searchPlaceholder')}
-              aria-label={t('shell.searchPlaceholder')}
-              className="pub-search-input h-11 w-full rounded-full border border-slate-200 bg-foam-100/80 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-ocean-400 focus:bg-white focus:ring-4 focus:ring-ocean-500/10 ltr:pl-10 ltr:pr-24 rtl:pr-10 rtl:pl-24 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:placeholder:text-slate-500 dark:focus:border-aqua-500/60 dark:focus:bg-white/[0.07]"
-            />
-            <button
-              type="submit"
-              className="absolute inline-flex h-8 items-center rounded-full bg-ocean-700 px-3.5 text-xs font-bold text-white transition hover:bg-ocean-800 ltr:right-1.5 rtl:left-1.5"
-            >
-              {t('shell.search')}
-            </button>
-          </form>
         </div>
 
         <div className="hidden border-t border-slate-200/70 md:block dark:border-white/5">
@@ -426,6 +408,21 @@ export default function Layout() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 py-5">
+              <form
+                role="search"
+                onSubmit={handleSearch}
+                className="relative mb-4 flex items-center"
+              >
+                <Search className="pointer-events-none absolute h-4 w-4 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder={t('shell.searchPlaceholder')}
+                  aria-label={t('shell.searchPlaceholder')}
+                  className="pub-search-input h-10 w-full rounded-xl border border-slate-200 bg-foam-100/80 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-ocean-400 focus:bg-white ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:placeholder:text-slate-500"
+                />
+              </form>
               <p className="pub-eyebrow px-2">{t('shell.mainNav')}</p>
               <nav className="mt-2 flex flex-col gap-1">
                 {navItems.map(({ to, label, icon: Icon }) => (

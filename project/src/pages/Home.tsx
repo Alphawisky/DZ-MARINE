@@ -22,7 +22,6 @@ import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
 import type { Category, Listing, Store } from '@/lib/types';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
-import BrandMark from '@/components/BrandMark';
 import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
 import { expirePromotions } from '@/lib/listingMaintenance';
@@ -181,14 +180,14 @@ export default function Home() {
           className="animate-float-slow pointer-events-none absolute -bottom-20 h-72 w-72 text-ocean-200/30 ltr:-left-24 rtl:-right-24 dark:text-aqua-500/5"
         />
 
-        <div className="container-page relative py-10 sm:py-14 lg:py-20">
-          <div className="grid items-start gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-14">
+        <div className="container-page relative py-8 sm:py-14 lg:py-20">
+          <div className={featuredHighlight ? 'grid items-start gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-14' : 'grid items-start'}>
             <div className="min-w-0 pt-2 sm:pt-0 lg:pt-6">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200/70 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ocean-700 shadow-pub backdrop-blur dark:border-aqua-500/25 dark:bg-aqua-500/12 dark:text-aqua-300">
                 <ShieldCheck className="h-3.5 w-3.5" /> {t('home.eyebrow')}
               </span>
 
-              <h1 className="mt-5 text-[38px] font-black leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-[52px] lg:text-[60px]">
+              <h1 className="mt-4 text-[30px] font-black leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:mt-5 sm:text-[46px] sm:leading-[1.08] lg:text-[60px]">
                 <span className="block">{t('home.heroTitleTop')}</span>
                 <span className="block mt-1 text-ocean-600 dark:text-aqua-300">
                   {t('home.heroTitleAccent')}
@@ -244,9 +243,9 @@ export default function Home() {
                 </div>
               )}
 
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-slate-200/80 pt-6 dark:border-white/5">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4 border-t border-slate-200/80 pt-5 sm:mt-9 sm:gap-x-7 sm:pt-6 dark:border-white/5">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black tracking-tight text-ocean-950 dark:text-white">
+                  <span className="text-xl font-black tracking-tight text-ocean-950 sm:text-2xl dark:text-white">
                     {countListings > 0 ? countListings.toLocaleString() : '—'}
                   </span>
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -254,7 +253,7 @@ export default function Home() {
                   </span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black tracking-tight text-ocean-950 dark:text-white">
+                  <span className="text-xl font-black tracking-tight text-ocean-950 sm:text-2xl dark:text-white">
                     {categories.length > 0 ? categories.length : '—'}
                   </span>
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -263,7 +262,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <LifeBuoy className="h-4 w-4 text-aqua-600 dark:text-aqua-400" />
-                  <span className="text-2xl font-black tracking-tight text-ocean-950 dark:text-white">1054</span>
+                  <span className="text-xl font-black tracking-tight text-ocean-950 sm:text-2xl dark:text-white">1054</span>
                   <span className="max-w-[110px] text-[11px] font-medium leading-5 text-slate-500 dark:text-slate-400">
                     {t('home.statRescue')}
                   </span>
@@ -330,43 +329,6 @@ export default function Home() {
                 </div>
               </div>
               )}
-
-              <div className={featuredHighlight ? 'mt-7 lg:mt-6' : ''}>
-                {/* Brand mark panel */}
-                <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-[#0B3B5C] via-ocean-950 to-[#052530] shadow-pub-lg dark:border-white/10">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 opacity-[0.12]"
-                    style={{
-                      backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
-                      backgroundSize: '24px 24px',
-                    }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute -top-24 h-80 w-80 rounded-full bg-aqua-400/20 blur-3xl ltr:-right-16 rtl:-left-16"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute -bottom-24 h-80 w-80 rounded-full bg-[#118A7E]/25 blur-3xl ltr:-left-20 rtl:-right-20"
-                  />
-
-                  <div className="relative flex h-[300px] flex-col items-center justify-center px-6 text-center sm:h-[340px] lg:h-[380px]">
-                    <BrandMark className="h-30 w-30 drop-shadow-2xl sm:h-36 sm:w-36" />
-                    <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.42em] text-aqua-300">
-                      DZ MARINE MARKETPLACE
-                    </p>
-                    <p className="mt-4 text-lg font-black leading-8 text-white sm:text-xl">
-                      {t('home.taglineAr')}
-                    </p>
-                    {lang !== 'ar' && (
-                      <p className="mt-0.5 text-sm font-semibold leading-6 text-white/60 ltr:italic rtl:normal">
-                        {t('home.taglineFr')}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>

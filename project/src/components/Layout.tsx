@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import LanguageFlag from '@/components/LanguageFlag';
 import { useAuth } from '@/lib/auth';
-import { useUi, type Lang } from '@/lib/i18n';
+import { useUi, localizeName, type Lang } from '@/lib/i18n';
+import type { Category } from '@/lib/types';
 import { isAdminTeamMember } from '@/lib/adminPermissions';
 import { supabase } from '@/lib/supabase';
 import NotificationsModal from '@/components/NotificationsModal';
@@ -30,13 +31,32 @@ export default function Layout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [quickCats, setQuickCats] = useState<Category[]>([]);
   const isAdmin = isAdminTeamMember(profile);
 
   useEffect(() => {
     setMobileOpen(false);
     setMenuOpen(false);
     setLangOpen(false);
+    setSearchOpen(false);
   }, [location.pathname, location.search]);
+
+  // Smart search suggestions: real active categories, fetched on first open
+  useEffect(() => {
+    if (!searchOpen || quickCats.length > 0) return;
+    let cancelled = false;
+    supabase
+      .from('categories')
+      .select('*')
+      .eq('is_active', true)
+      .order('sort_order')
+      .limit(6)
+      .then(({ data }: { data: Category[] | null }) => {
+        if (!cancelled && data) setQuickCats(data);
+      });
+    return () => { cancelled = true; };
+  }, [searchOpen, quickCats.length]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -197,6 +217,15 @@ export default function Layout() {
           </form>
 
           <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
+            <button
+              onClick={() => setSearchOpen((open) => !open)}
+              className="pub-icon-btn !h-8 !w-8 sm:!h-10 sm:!w-10 lg:hidden"
+              aria-label={t('shell.search')}
+              aria-expanded={searchOpen}
+              title={t('shell.search')}
+            >
+              <Search className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
+            </button>
             <div className="relative">
               <button
                 type="button"
@@ -299,7 +328,7 @@ export default function Layout() {
               </Link>
             )}
 
-            {profile ? (
+            {profile && (
               <div className="relative">
                 <button
                   onClick={() => setMenuOpen((open) => !open)}
@@ -376,11 +405,6 @@ export default function Layout() {
                   </>
                 )}
               </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <Link to="/login" className="btn-ghost hidden !px-2.5 !py-1.5 text-xs sm:inline-flex sm:!px-3 sm:!py-2 sm:text-sm">{t('auth.login')}</Link>
-                <Link to="/signup" className="btn-primary hidden !rounded-full !px-3 !py-1.5 text-xs whitespace-nowrap sm:!px-4 sm:!py-2 sm:text-sm min-[360px]:inline-flex">{t('auth.signup')}</Link>
-              </div>
             )}
 
             <button
@@ -393,6 +417,71 @@ export default function Layout() {
             </button>
           </div>
         </div>
+
+        {/* Smart search popover */}
+        {searchOpen && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setSearchOpen(false)} aria-hidden="true" />
+            <div className="absolute inset-x-0 top-full z-50 mt-1 animate-slide-up border-b border-slate-200/80 bg-white/95 shadow-pub-xl backdrop-blur-md dark:border-white/10 dark:bg-[#071019]/95">
+              <div className="container-page py-3">
+                <form
+                  role="search"
+                  onSubmit={(event) => {
+                    handleSearch(event);
+                    setSearchOpen(false);
+                  }}
+                  className="relative flex items-center"
+                >
+                  <Search className="pointer-events-none absolute h-4 w-4 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
+                  <input
+                    type="search"
+                    autoFocus
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                    placeholder={t('shell.searchPlaceholder')}
+                    aria-label={t('shell.searchPlaceholder')}
+                    className="pub-search-input h-11 w-full rounded-full border border-slate-200 bg-foam-100/80 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-ocean-400 focus:bg-white focus:ring-4 focus:ring-ocean-500/10 ltr:pl-10 ltr:pr-24 rtl:pr-10 rtl:pl-24 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:placeholder:text-slate-500"
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm('')}
+                      className="absolute inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 ltr:right-[76px] rtl:left-[76px] dark:hover:bg-white/10"
+                      aria-label={t('shell.closeMenu')}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="absolute inline-flex h-8 items-center rounded-full bg-ocean-700 px-4 text-xs font-bold text-white transition hover:bg-ocean-800 ltr:right-1.5 rtl:left-1.5 dark:bg-aqua-500 dark:hover:bg-aqua-600"
+                  >
+                    {t('shell.search')}
+                  </button>
+                </form>
+
+                {quickCats.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">{t('home.popular')}</span>
+                    {quickCats.slice(0, 5).map((category) => (
+                      <button
+                        key={category.id}
+                        type="button"
+                        onClick={() => {
+                          navigate(`/listings?category=${category.slug}`);
+                          setSearchOpen(false);
+                        }}
+                        className="pub-chip transition hover:border-ocean-200 hover:bg-ocean-50 hover:text-ocean-800 dark:hover:border-aqua-500/30 dark:hover:bg-aqua-500/10 dark:hover:text-aqua-200"
+                      >
+                        {localizeName(category, lang)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
 
         <div className="hidden border-t border-slate-200/70 md:block dark:border-white/5">
           <div className="container-page flex items-center gap-1 overflow-x-auto py-1 no-scrollbar">

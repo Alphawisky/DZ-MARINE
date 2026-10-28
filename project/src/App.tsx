@@ -1,8 +1,9 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import PageLoader from '@/components/PageLoader';
 import { useUi } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth';
 import { usePageMeta } from '@/lib/seo';
 
 const Layout = lazy(() => import('@/components/Layout'));
@@ -39,6 +40,23 @@ function NoIndex({ titleKey, children }: { titleKey: string; children: ReactNode
   return <>{children}</>;
 }
 
+/** Sends logged-out visitors to the login page; returns them here after signing in. */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { profile, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <PageLoader />;
+  if (!profile) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
+    );
+  }
+  return <>{children}</>;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -54,11 +72,19 @@ export default function App() {
             <Route path="/listings/:id" element={<ListingDetail />} />
             <Route
               path="/create-listing"
-              element={<NoIndex titleKey="create.title"><CreateListing /></NoIndex>}
+              element={
+                <NoIndex titleKey="create.title">
+                  <RequireAuth><CreateListing /></RequireAuth>
+                </NoIndex>
+              }
             />
             <Route
               path="/listings/:id/edit"
-              element={<NoIndex titleKey="dashboard.edit"><EditListing /></NoIndex>}
+              element={
+                <NoIndex titleKey="dashboard.edit">
+                  <RequireAuth><EditListing /></RequireAuth>
+                </NoIndex>
+              }
             />
             <Route path="/stores" element={<Stores />} />
             <Route path="/stores/:slug" element={<StorePage />} />

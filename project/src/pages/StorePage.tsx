@@ -22,7 +22,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
-import type { Listing, Store, StoreReview } from '@/lib/types';
+import { wilayaLabel, type Listing, type Store, type StoreReview } from '@/lib/types';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
 import BackArrow from '@/components/BackArrow';
 import { expirePromotions } from '@/lib/listingMaintenance';
@@ -51,7 +51,7 @@ function waHref(raw: string): string {
 
 export default function StorePage() {
   const { slug } = useParams<{ slug: string }>();
-  const { t } = useUi();
+  const { t, lang } = useUi();
   const { profile } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
@@ -292,7 +292,7 @@ export default function StorePage() {
 
               <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <MapPin className="h-3.5 w-3.5 text-ocean-400 dark:text-aqua-500" />
-                <span>{store.wilaya}</span>
+                <span>{wilayaLabel(store.wilaya, lang)}</span>
                 {store.commune && <span className="text-slate-300 dark:text-slate-600">·</span>}
                 {store.commune && <span>{store.commune}</span>}
               </p>

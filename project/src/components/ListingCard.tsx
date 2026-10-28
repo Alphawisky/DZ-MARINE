@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Camera, Eye, Heart, MapPin, Ship, Star, Store as StoreIcon } from 'lucide-react';
-import type { Listing } from '@/lib/types';
+import { wilayaLabel, type Listing } from '@/lib/types';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 
@@ -144,7 +144,7 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
           <div className="flex items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-slate-400">
             <span className="flex min-w-0 items-center gap-1">
               <MapPin className="h-3 w-3 shrink-0 text-ocean-400 dark:text-aqua-500" />
-              <span className="truncate">{listing.wilaya}</span>
+              <span className="truncate">{wilayaLabel(listing.wilaya, lang)}</span>
             </span>
             <span className="flex shrink-0 items-center gap-0.5">
               <Eye className="h-3 w-3" /> {listing.views}

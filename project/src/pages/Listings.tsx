@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
-import { WILAYAS, type Category, type Listing } from '@/lib/types';
+import { WILAYAS, wilayaLabel, type Category, type Listing } from '@/lib/types';
 import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
@@ -295,7 +295,7 @@ export default function Listings() {
           >
             <option value="">{t('listings.allWilayas')}</option>
             {WILAYAS.map((item) => (
-              <option key={item} value={item}>{item}</option>
+              <option key={item} value={item}>{wilayaLabel(item, lang)}</option>
             ))}
           </select>
           <ChevronDown className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 ltr:right-3 rtl:left-3" />

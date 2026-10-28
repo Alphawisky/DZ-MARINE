@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
-import type { Listing, ListingPromotion, ListingPromotionConfig } from '@/lib/types';
+import { wilayaLabel, type Listing, ListingPromotion, ListingPromotionConfig } from '@/lib/types';
 import BackArrow from '@/components/BackArrow';
 import PaymentProofUploader from '@/components/PaymentProofUploader';
 
@@ -240,7 +240,7 @@ export default function ListingPreviewModal({
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                   <span className="font-mono">{listing.listing_number}</span>
                   <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {new Date(listing.created_at).toLocaleDateString(localeFor(lang))}</span>
-                  <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {listing.wilaya}{listing.commune ? ` — ${listing.commune}` : ''}</span>
+                  <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}</span>
                 </div>
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   {listing.description || '—'}

@@ -21,6 +21,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
 import type { Category, Listing, Store } from '@/lib/types';
+import { wilayaLabel } from '@/lib/types';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
 import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
@@ -494,7 +495,7 @@ export default function Home() {
                         {store.rating_count > 0 ? `${store.rating_avg} (${store.rating_count})` : '—'}
                       </p>
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500">
-                        <MapPin className="h-3 w-3" /> {store.wilaya}
+                        <MapPin className="h-3 w-3" /> {wilayaLabel(store.wilaya, lang)}
                       </p>
                     </div>
                     <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-ocean-600 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 dark:text-slate-600" />

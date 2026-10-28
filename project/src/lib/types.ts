@@ -345,3 +345,28 @@ export const WILAYAS = [
   'Timimoun','Bordj Baji Mokhtar','Ouled Djellal','Béni Abbès','In Salah','In Guezzam','Touggourt','Djanet',
   'El M’Ghair','El Meniaa',
 ] as const;
+
+/** Arabic display names for the 58 states (stored values stay Latin). */
+export const WILAYA_LABELS_AR: Record<string, string> = {
+  'Adrar': 'أدرار', 'Chlef': 'الشلف', 'Laghouat': 'الأغواط', 'Oum El Bouaghi': 'أم البواقي',
+  'Batna': 'باتنة', 'Béjaïa': 'بجاية', 'Biskra': 'بسكرة', 'Béchar': 'بشار', 'Blida': 'البليدة',
+  'Bouira': 'البويرة', 'Tamanrasset': 'تمنراست', 'Tébessa': 'تبسة', 'Tlemcen': 'تلمسان',
+  'Tiaret': 'تيارت', 'Tizi Ouzou': 'تيزي وزو', 'Alger': 'الجزائر', 'Djelfa': 'الجلفة',
+  'Jijel': 'جيجل', 'Sétif': 'سطيف', 'Saïda': 'سعيدة', 'Skikda': 'سكيكدة',
+  'Sidi Bel Abbès': 'سيدي بلعباس', 'Annaba': 'عنابة', 'Guelma': 'قالمة', 'Constantine': 'قسنطينة',
+  'Médéa': 'المدية', 'Mostaganem': 'مستغانم', 'M’Sila': 'المسيلة', 'Mascara': 'معسكر',
+  'Ouargla': 'ورقلة', 'Oran': 'وهران', 'El Bayadh': 'البيض', 'Illizi': 'إليزي',
+  'Bordj Bou Arréridj': 'برج بوعريريج', 'Boumerdès': 'بومرداس', 'El Tarf': 'الطارف',
+  'Tindouf': 'تندوف', 'Tissemsilt': 'تيسمسيلت', 'El Oued': 'الوادي', 'Khenchela': 'خنشلة',
+  'Souk Ahras': 'سوق أهراس', 'Tipaza': 'تيبازة', 'Mila': 'ميلة', 'Aïn Defla': 'عين الدفلى',
+  'Naâma': 'النعامة', 'Aïn Témouchent': 'عين تموشنت', 'Ghardaïa': 'غرداية', 'Relizane': 'غليزان',
+  'Timimoun': 'تيميمون', 'Bordj Baji Mokhtar': 'برج باجي مختار', 'Ouled Djellal': 'أولاد جلال',
+  'Béni Abbès': 'بني عباس', 'In Salah': 'عين صالح', 'In Guezzam': 'عين قزام',
+  'Touggourt': 'تقرت', 'Djanet': 'جانت', 'El M’Ghair': 'المغير', 'El Meniaa': 'المنيعة',
+};
+
+/** Localized label for a stored wilaya value; values themselves stay unchanged. */
+export function wilayaLabel(name: string | null | undefined, lang: string): string {
+  if (!name) return '';
+  return lang === 'ar' ? (WILAYA_LABELS_AR[name] ?? name) : name;
+}

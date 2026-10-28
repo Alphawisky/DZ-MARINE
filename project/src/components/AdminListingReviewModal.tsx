@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
-import type { Listing } from '@/lib/types';
+import { wilayaLabel, type Listing } from '@/lib/types';
 import BackArrow from '@/components/BackArrow';
 
 type Props = {
@@ -202,7 +202,7 @@ export default function AdminListingReviewModal({ listing, onClose, onModerated,
                   <div>
                     <dt className="text-[11px] text-slate-400">{t('admin.location')}</dt>
                     <dd className="font-medium text-slate-700 dark:text-slate-200">
-                      {listing.wilaya}{listing.commune ? ` — ${listing.commune}` : ''}
+                      {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
                     </dd>
                   </div>
                 </div>

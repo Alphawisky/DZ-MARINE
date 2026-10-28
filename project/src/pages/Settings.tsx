@@ -3,7 +3,7 @@ import { KeyRound, Loader2, Mail } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi, type Lang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
-import { WILAYAS } from '@/lib/types';
+import { WILAYAS, wilayaLabel } from '@/lib/types';
 import {
   authErrorKey,
   isUsernameAvailable,
@@ -163,7 +163,7 @@ export default function Settings() {
             <label className="label">{t('listings.wilaya')}</label>
             <select className="input" value={wilaya} onChange={(e) => setWilaya(e.target.value)}>
               <option value="">—</option>
-              {WILAYAS.map((w) => <option key={w} value={w}>{w}</option>)}
+              {WILAYAS.map((w) => <option key={w} value={w}>{wilayaLabel(w, lang)}</option>)}
             </select>
           </div>
         </div>

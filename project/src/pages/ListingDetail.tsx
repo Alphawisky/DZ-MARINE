@@ -29,7 +29,7 @@ import { supabase } from '@/lib/supabase';
 import { localizeName, useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { isAdminTeamMember } from '@/lib/adminPermissions';
-import type { Listing } from '@/lib/types';
+import { wilayaLabel, type Listing } from '@/lib/types';
 import ListingCard from '@/components/ListingCard';
 import BackArrow from '@/components/BackArrow';
 import { attachStores } from '@/lib/listingStores';
@@ -472,7 +472,7 @@ export default function ListingDetail() {
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" />
-                {listing.wilaya}{listing.commune ? ` — ${listing.commune}` : ''}
+                {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" />
@@ -520,7 +520,7 @@ export default function ListingDetail() {
               <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.wilaya')}</p>
                 <p className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">
-                  {listing.wilaya}{listing.commune ? ` — ${listing.commune}` : ''}
+                  {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
@@ -552,7 +552,7 @@ export default function ListingDetail() {
 
               <div className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                 <MapPin className="h-4 w-4 text-ocean-500 dark:text-aqua-400" />
-                {listing.wilaya}{listing.commune ? ` — ${listing.commune}` : ''}
+                {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
               </div>
 
               {previewMode ? (
@@ -714,7 +714,7 @@ export default function ListingDetail() {
                 )}
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{listing.profiles?.full_name}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">{listing.profiles?.wilaya ?? listing.wilaya}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">{wilayaLabel(listing.profiles?.wilaya ?? listing.wilaya, lang)}</p>
                 </div>
               </div>
             )}

@@ -25,7 +25,7 @@ import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import BackArrow from '@/components/BackArrow';
-import { WILAYAS, type Listing, type Store } from '@/lib/types';
+import { WILAYAS, wilayaLabel, type Listing, type Store } from '@/lib/types';
 
 type StoreSubscription = {
   plan_id: string;
@@ -347,7 +347,7 @@ export default function MyStore() {
                 <Field label={`${t('create.wilaya')} *`}>
                   <select className="input" required value={form.wilaya} onChange={(e) => setForm({ ...form, wilaya: e.target.value })}>
                     <option value="">—</option>
-                    {WILAYAS.map((w) => <option key={w} value={w}>{w}</option>)}
+                    {WILAYAS.map((w) => <option key={w} value={w}>{wilayaLabel(w, lang)}</option>)}
                   </select>
                 </Field>
                 <Field label={t('create.commune')}>
@@ -670,7 +670,7 @@ export default function MyStore() {
                       <Field label={`${t('create.wilaya')} *`}>
                         <select className="input" required value={form.wilaya} onChange={(e) => setForm({ ...form, wilaya: e.target.value })}>
                           <option value="">—</option>
-                          {WILAYAS.map((w) => <option key={w} value={w}>{w}</option>)}
+                          {WILAYAS.map((w) => <option key={w} value={w}>{wilayaLabel(w, lang)}</option>)}
                         </select>
                       </Field>
                       <Field label={t('create.commune')}>

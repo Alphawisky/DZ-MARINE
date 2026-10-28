@@ -4,7 +4,7 @@ import { ImagePlus, X, Loader2, Phone, Check, ArrowLeft, ArrowRight, Images, Ale
 import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
 import BackArrow from '@/components/BackArrow';
-import { WILAYAS, type Category } from '@/lib/types';
+import { WILAYAS, wilayaLabel, type Category } from '@/lib/types';
 import { COMMUNES } from '@/lib/communes';
 import { areListingTitlesSimilar, type ListingDuplicate } from '@/lib/listingDuplicates';
 
@@ -392,7 +392,7 @@ export default function CreateListing() {
                 <select className="input" required value={wilaya}
                   onChange={(e) => { setWilaya(e.target.value); setCommune(''); }}>
                   <option value="">—</option>
-                  {WILAYAS.map((w) => <option key={w} value={w}>{w}</option>)}
+                  {WILAYAS.map((w) => <option key={w} value={w}>{wilayaLabel(w, lang)}</option>)}
                 </select>
               </div>
               <div>

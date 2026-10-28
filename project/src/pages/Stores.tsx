@@ -14,11 +14,11 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import BackArrow from '@/components/BackArrow';
-import type { Store } from '@/lib/types';
+import { wilayaLabel, type Store } from '@/lib/types';
 import { usePageMeta } from '@/lib/seo';
 
 function StoreCard({ store }: { store: Store }) {
-  const { t } = useUi();
+  const { t, lang } = useUi();
 
   return (
     <Link
@@ -81,7 +81,7 @@ function StoreCard({ store }: { store: Store }) {
           <div className="mt-1 flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-ocean-400 dark:text-aqua-500" />
             <span className="truncate">
-              {store.wilaya}
+              {wilayaLabel(store.wilaya, lang)}
               {store.commune ? ` — ${store.commune}` : ''}
             </span>
           </div>

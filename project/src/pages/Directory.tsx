@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import BackArrow from '@/components/BackArrow';
 import type { DirectoryEntry } from '@/lib/types';
+import { wilayaLabel } from '@/lib/types';
 import { usePageMeta } from '@/lib/seo';
 
 const TABS = [
@@ -26,7 +27,7 @@ const TABS = [
 ] as const;
 
 export default function Directory() {
-  const { t } = useUi();
+  const { t, lang } = useUi();
   usePageMeta({
     title: `${t('nav.directory')} — DZ Marine`,
     description: t('meta.directory'),
@@ -227,7 +228,7 @@ export default function Directory() {
                   {entry.wilaya && (
                     <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                       <MapPin className="h-3 w-3 shrink-0 text-ocean-400 dark:text-aqua-500" />
-                      {entry.wilaya}
+                      {wilayaLabel(entry.wilaya, lang)}
                     </p>
                   )}
                   {entry.address && (

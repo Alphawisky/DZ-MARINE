@@ -58,6 +58,7 @@ import type {
   Store,
   Subscription,
 } from '@/lib/types';
+import { wilayaLabel } from '@/lib/types';
 import { isAdminOwner, isAdminTeamMember } from '@/lib/adminPermissions';
 import { adminTabMeta, allowedAdminTabs, isAdminTab, type AdminTab } from '@/lib/adminTabs';
 import AdminTeamManager from '@/components/AdminTeamManager';
@@ -1243,7 +1244,7 @@ export default function Admin() {
         ) : wilayas.map((item) => (
           <div key={item.wilaya}>
             <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-              <span className="truncate font-semibold text-[var(--admin-text)]">{item.wilaya}</span>
+              <span className="truncate font-semibold text-[var(--admin-text)]">{wilayaLabel(item.wilaya, lang)}</span>
               <span className="shrink-0 font-extrabold text-[var(--admin-muted)]">{item.total}</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-[var(--admin-panel-3)]">
@@ -1745,7 +1746,7 @@ export default function Admin() {
                           <span>{formatAdminMoney(listing.price, t('common.dzd'))}</span>
                         </p>
                         <p className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[var(--admin-faint)]">
-                          <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {listing.wilaya}</span>
+                          <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {wilayaLabel(listing.wilaya, lang)}</span>
                           <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {formatAdminDate(listing.created_at, lang)}</span>
                         </p>
                       </div>
@@ -1888,7 +1889,7 @@ export default function Admin() {
                       <Link to={`/stores/${store.slug}`} className="truncate text-sm font-extrabold text-[var(--admin-text)] hover:text-[var(--admin-accent)]">{store.name}</Link>
                       {store.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" />}
                     </div>
-                    <p className="mt-1 flex items-center gap-1 text-[10px] text-[var(--admin-muted)]"><MapPin className="h-3 w-3" /> {store.wilaya}</p>
+                    <p className="mt-1 flex items-center gap-1 text-[10px] text-[var(--admin-muted)]"><MapPin className="h-3 w-3" /> {wilayaLabel(store.wilaya, lang)}</p>
                     <p className="mt-1 flex items-center gap-1 text-[10px] text-amber-500"><Star className="h-3 w-3 fill-current" /> {store.rating_count > 0 ? `${store.rating_avg} (${store.rating_count})` : '—'}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
@@ -1984,7 +1985,7 @@ export default function Admin() {
                     {user.admin_members?.email ?? '—'}
                   </p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[var(--admin-faint)]">
-                    <span>{user.wilaya ?? '—'}</span>
+                    <span>{wilayaLabel(user.wilaya, lang) || '—'}</span>
                     <span>·</span>
                     <span>{formatAdminDate(user.created_at, lang)}</span>
                     {user.is_banned && banReasons[user.id] && (

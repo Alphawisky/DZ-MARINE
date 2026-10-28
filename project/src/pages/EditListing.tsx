@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import BackArrow from '@/components/BackArrow';
-import { WILAYAS, type Category, type Listing } from '@/lib/types';
+import { WILAYAS, wilayaLabel, type Category, type Listing } from '@/lib/types';
 import { COMMUNES } from '@/lib/communes';
 
 export default function EditListing() {
@@ -157,7 +157,7 @@ export default function EditListing() {
             <select className="input" required value={form.wilaya}
               onChange={(e) => setForm({ ...form, wilaya: e.target.value, commune: '' })}>
               <option value="">—</option>
-              {WILAYAS.map((w) => <option key={w} value={w}>{w}</option>)}
+              {WILAYAS.map((w) => <option key={w} value={w}>{wilayaLabel(w, lang)}</option>)}
             </select>
           </div>
           <div>

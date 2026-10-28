@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   ArrowUp, Bell, Check, ChevronDown, Compass, Heart, Home, LayoutDashboard, LayoutGrid,
-  LifeBuoy, LogOut, Mail, Menu, MessageSquare, Moon, Phone, PlusCircle, Search, ShieldCheck,
+  LifeBuoy, LogOut, Mail, MessageSquare, Moon, Phone, PlusCircle, Search, ShieldCheck,
   ShoppingBag, Sparkles, Store, Sun, User, X,
 } from 'lucide-react';
 import LanguageFlag from '@/components/LanguageFlag';
@@ -25,7 +25,6 @@ export default function Layout() {
   const { t, lang, setLang, theme, toggleTheme } = useUi();
   const navigate = useNavigate();
   const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -36,7 +35,6 @@ export default function Layout() {
   const isAdmin = isAdminTeamMember(profile);
 
   useEffect(() => {
-    setMobileOpen(false);
     setMenuOpen(false);
     setLangOpen(false);
     setSearchOpen(false);
@@ -82,20 +80,6 @@ export default function Layout() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [mobileOpen]);
-
-  useEffect(() => {
     if (!profile || !isAdminTeamMember(profile)) {
       setUnread(0);
       return;
@@ -135,12 +119,10 @@ export default function Layout() {
     event.preventDefault();
     const term = searchTerm.trim();
     navigate(term ? `/listings?q=${encodeURIComponent(term)}` : '/listings');
-    setMobileOpen(false);
   }
 
   async function handleSignOut() {
     setMenuOpen(false);
-    setMobileOpen(false);
     await supabase.auth.signOut();
     navigate('/');
   }
@@ -440,14 +422,6 @@ export default function Layout() {
                 )}
               </div>
 
-            <button
-              className="pub-icon-btn !h-9 !w-9 sm:!h-10 sm:!w-10 md:hidden"
-              onClick={() => setMobileOpen((open) => !open)}
-              aria-label={mobileOpen ? t('shell.closeMenu') : t('shell.openMenu')}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? <X className="h-[17px] w-[17px]" /> : <Menu className="h-[17px] w-[17px]" />}
-            </button>
           </div>
         </div>
 
@@ -516,7 +490,7 @@ export default function Layout() {
           </>
         )}
 
-        <div className="hidden border-t border-slate-200/70 md:block dark:border-white/5">
+        <div className="border-t border-slate-200/70 dark:border-white/5">
           <div className="container-page flex items-center gap-1 overflow-x-auto py-1 no-scrollbar">
             {navItems.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} end={to === '/'} className={linkCls}>
@@ -527,136 +501,6 @@ export default function Layout() {
           </div>
         </div>
       </header>
-
-      {/* Mobile navigation drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-[80] md:hidden">
-          <div
-            className="absolute inset-0 animate-fade-in bg-ocean-950/55"
-            onClick={() => setMobileOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('shell.mainNav')}
-            className="pub-mobile-panel pub-drawer-in absolute top-0 flex h-full w-[86%] max-w-sm flex-col ltr:right-0 rtl:left-0"
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 dark:border-white/10">
-              <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
-                <BrandMark className="h-10 w-10" />
-                <span className="flex flex-col leading-none">
-                  <span className="text-base font-extrabold text-slate-900 dark:text-white">DZ Marine</span>
-                  <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ocean-600 dark:text-aqua-300">
-                    {t('shell.tagline')}
-                  </span>
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                className="pub-icon-btn"
-                aria-label={t('shell.closeMenu')}
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-4 py-5">
-              <p className="pub-eyebrow px-2">{t('shell.mainNav')}</p>
-              <nav className="mt-2 flex flex-col gap-1">
-                {navItems.map(({ to, label, icon: Icon }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={to === '/'}
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
-                        isActive
-                          ? 'bg-ocean-50 text-ocean-800 dark:bg-aqua-500/10 dark:text-aqua-300'
-                          : 'text-slate-600 hover:bg-foam-100 hover:text-ocean-800 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
-                      }`
-                    }
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-ocean-700 shadow-pub dark:bg-white/5 dark:text-aqua-300">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    {label}
-                  </NavLink>
-                ))}
-                {isAdmin && (
-                  <NavLink
-                    to="/admin"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-brass-700 transition hover:bg-brass-400/10 dark:text-brass-300"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brass-400/15 text-brass-700 dark:text-brass-300">
-                      <ShieldCheck className="h-4 w-4" />
-                    </span>
-                    {t('admin.center')}
-                  </NavLink>
-                )}
-              </nav>
-
-              {profile && (
-                <>
-                  <div className="my-5 h-px bg-slate-100 dark:bg-white/10" />
-                  <p className="pub-eyebrow px-2">{t('shell.account')}</p>
-                  <div className="mt-2 flex flex-col gap-0.5">
-                    {!isAdmin && (
-                      <>
-                        <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="pub-account-link">
-                          <LayoutDashboard className="h-4 w-4" /> {t('nav.dashboard')}
-                        </Link>
-                        <Link to="/my-store" onClick={() => setMobileOpen(false)} className="pub-account-link">
-                          <ShoppingBag className="h-4 w-4" /> {t('dashboard.myStore')}
-                        </Link>
-                        <Link to="/messages" onClick={() => setMobileOpen(false)} className="pub-account-link">
-                          <MessageSquare className="h-4 w-4" /> {t('msg.title')}
-                        </Link>
-                        <Link to="/favorites" onClick={() => setMobileOpen(false)} className="pub-account-link">
-                          <Heart className="h-4 w-4" /> {t('dashboard.favorites')}
-                        </Link>
-                      </>
-                    )}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileOpen(false);
-                          setNotifOpen(true);
-                        }}
-                        className="pub-account-link"
-                      >
-                        <Bell className="h-4 w-4" /> {t('dashboard.notifications')}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
-                    >
-                      <LogOut className="h-4 w-4" /> {t('auth.logout')}
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {!profile && (
-                <div className="mt-6 grid gap-2">
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-secondary">
-                    <User className="h-4 w-4" /> {t('auth.login')}
-                  </Link>
-                  <Link to="/signup" onClick={() => setMobileOpen(false)} className="btn-primary">
-                    {t('auth.signup')}
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       <main id="main-content" key={location.pathname} className="animate-fade-in flex-1">
         <Outlet />

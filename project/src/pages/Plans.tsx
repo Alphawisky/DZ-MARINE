@@ -216,10 +216,13 @@ export default function Plans() {
 
   return (
     <div className="max-w-4xl">
-      <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-white">{t('monetize.storePlans')}</h2>
-      <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-        {store.name} — {t('monetize.storePlanHint')}
-      </p>
+      <div className="mb-5">
+        <p className="pub-eyebrow">{t('monetize.plans')}</p>
+        <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">{t('monetize.storePlans')}</h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          {store.name} — {t('monetize.storePlanHint')}
+        </p>
+      </div>
       {currentName && (
         <p className="mb-4 rounded-lg bg-navy-50 px-4 py-2 text-sm text-navy-700 dark:bg-navy-500/10 dark:text-navy-200">
           {t('monetize.current')}: <b>{currentName}</b>

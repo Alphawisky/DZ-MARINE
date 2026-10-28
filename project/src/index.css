@@ -759,6 +759,20 @@ html[lang='ar'] .admin-shell h4 {
   animation: pubDrawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* ---------- Unified public modals ---------- */
+.pub-modal-backdrop {
+  background-color: rgb(8 20 32 / 0.55);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+@keyframes pubModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pub-modal-in {
+  animation: pubModalIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -778,6 +792,7 @@ html[lang='ar'] .admin-shell h4 {
   .animate-slide-up,
   .animate-float-slow,
   .pub-drawer-in,
+  .pub-modal-in,
   .animate-admin-fade,
   .animate-admin-toast,
   .admin-rise,

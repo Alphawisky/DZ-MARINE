@@ -175,8 +175,8 @@ export default function ListingPreviewModal({
     : '—';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="max-h-[93vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-navy-950">
+    <div className="pub-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 animate-fade-in sm:p-6" role="dialog" aria-modal="true">
+      <div className="pub-modal-in max-h-[93vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-navy-950">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-navy-800 dark:bg-navy-950/95 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <BackArrow onClick={onClose} />

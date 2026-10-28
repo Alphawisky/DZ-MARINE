@@ -136,7 +136,7 @@ export default function NotificationsModal({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6"
+      className="pub-modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-3 animate-fade-in sm:p-6"
       // A nested notification-detail or listing-review dialog handles its own clicks.
       onClick={reviewListing || selected ? undefined : onClose}
       role="dialog"
@@ -144,7 +144,7 @@ export default function NotificationsModal({ open, onClose }: Props) {
       aria-label={t('dashboard.notifications')}
     >
       <div
-        className="card flex max-h-[90vh] w-full max-w-2xl animate-fade-in flex-col overflow-hidden !rounded-2xl"
+        className="card pub-modal-in flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden !rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-navy-800">
@@ -252,14 +252,14 @@ export default function NotificationsModal({ open, onClose }: Props) {
 
       {selected && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
+          className="pub-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center p-4 animate-fade-in"
           onClick={(e) => {
             e.stopPropagation();
             setSelected(null);
           }}
         >
           <div
-            className="card w-full max-w-lg animate-fade-in p-6"
+            className="card pub-modal-in w-full max-w-lg p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-4">

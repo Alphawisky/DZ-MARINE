@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,7 +10,6 @@ import {
   LayoutGrid,
   LifeBuoy,
   MapPin,
-  Search,
   ShieldCheck,
   Ship,
   Star,
@@ -36,7 +35,6 @@ export default function Home() {
     description: t('meta.home'),
     canonical: '/',
   });
-  const navigate = useNavigate();
   const { favIds, toggle } = useFavorites();
   const [searchParams, setSearchParams] = useSearchParams();
   const marketRef = useRef<HTMLDivElement | null>(null);

@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+
+# Private and transactional areas
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /favorites
+Disallow: /create-listing
+Disallow: /my-store
+Disallow: /auth/
+Disallow: /login
+Disallow: /signup
+
+# Update this host once the production domain is connected.
+Sitemap: https://dzmarine.dz/sitemap.xml

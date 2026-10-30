@@ -24,3 +24,14 @@ npm-debug.log*
 # Local database backups (contain personal data)
 backups/
 supabase/.temp/
+
+# Local project configuration
+.bolt/
+.vercel/
+.git/
+
+# Local backups
+/backups/
+
+# Supabase temporary files
+/supabase/.temp/

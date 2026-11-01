@@ -92,25 +92,12 @@ export default function AdminLayout() {
     if (!isAdminTeamMember(profile)) return;
     setCountsLoading(true);
     const { data, error } = await supabase.rpc('admin_navigation_counts');
-    if (!error && data) {
-      setCounts(data as AdminNavigationCounts);
+    if (error || !data) {
+      setCounts(null);
       setCountsLoading(false);
       return;
     }
-
-    // Graceful fallback until the metrics migration is applied.
-    const [listings, reports, payments, promotions] = await Promise.all([
-      supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
-      supabase.from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('listing_promotions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    ]);
-    setCounts({
-      pending_listings: listings.count ?? 0,
-      open_reports: reports.count ?? 0,
-      pending_payments: payments.count ?? 0,
-      pending_promotions: promotions.count ?? 0,
-    });
+    setCounts(data as AdminNavigationCounts);
     setCountsLoading(false);
   }, [profile]);
 

@@ -336,7 +336,7 @@ export default function Admin() {
 
   const loadUsers = useCallback(async () => {
     const [usersRes, bansRes] = await Promise.all([
-      supabase.from('profiles').select('*, admin_members!admin_members_user_id_fkey(*)').order('created_at', { ascending: false }).limit(500),
+      supabase.rpc('admin_list_profiles'),
       supabase.from('bans').select('user_id, reason').eq('active', true),
     ]);
     fail(usersRes.error);
@@ -381,7 +381,7 @@ export default function Admin() {
         .select('*, profiles(full_name), plans(name, name_ar, price), stores(name)')
         .order('created_at', { ascending: false })
         .limit(250),
-      supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(500),
+      supabase.rpc('admin_list_profiles'),
       supabase.from('plans').select('*').order('sort_order'),
     ]);
     fail(subsRes.error);

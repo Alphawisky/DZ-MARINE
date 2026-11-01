@@ -22,7 +22,6 @@ import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
 import BackArrow from '@/components/BackArrow';
-import { expirePromotions } from '@/lib/listingMaintenance';
 import { usePageMeta } from '@/lib/seo';
 import { categoryIcon, categoryTone } from '@/lib/categoryIcons';
 
@@ -84,7 +83,6 @@ export default function Listings() {
   const fetchListings = useCallback(async (p: number) => {
     const id = ++requestId.current;
     setLoading(true);
-    await expirePromotions();
     const now = new Date().toISOString();
     let req = supabase
       .from('listings')

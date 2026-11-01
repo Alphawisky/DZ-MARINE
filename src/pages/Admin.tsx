@@ -78,7 +78,6 @@ import {
   formatAdminMoney,
   type AdminTone,
 } from '@/components/admin/AdminUI';
-import { expirePromotions } from '@/lib/listingMaintenance';
 import { downloadAdminCsv } from '@/lib/adminExports';
 
 type PlanForm = {
@@ -285,7 +284,6 @@ export default function Admin() {
   }, [loadSummary]);
 
   const loadListings = useCallback(async () => {
-    void expirePromotions();
     const [pendingRes, allRes] = await Promise.all([
       supabase
         .from('listings')

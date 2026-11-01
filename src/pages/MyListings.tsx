@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabase';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import ListingPreviewModal from '@/components/ListingPreviewModal';
-import { expirePromotions } from '@/lib/listingMaintenance';
 import type { Listing, ListingPromotion, ListingPromotionConfig } from '@/lib/types';
 
 const statusCls: Record<string, string> = {
@@ -41,7 +40,6 @@ export default function MyListings() {
   const load = useCallback(async () => {
     if (!profile) return;
     setLoading(true);
-    await expirePromotions();
     const [listRes, promoRes, contactRes, settingsRes] = await Promise.all([
       supabase
         .from('listings')

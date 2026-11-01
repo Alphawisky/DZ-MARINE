@@ -24,7 +24,6 @@ import { wilayaLabel } from '@/lib/types';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
 import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
-import { expirePromotions } from '@/lib/listingMaintenance';
 import { usePageMeta } from '@/lib/seo';
 import { categoryIcon, categoryTone } from '@/lib/categoryIcons';
 
@@ -56,7 +55,6 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      void expirePromotions();
       const now = new Date().toISOString();
       const [featRes, latestRes, catRes, storeRes, countRes, categoryCountRes] = await Promise.all([
         supabase

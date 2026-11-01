@@ -27,19 +27,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (mounted.current) setProfile(null);
       return;
     }
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*, admin_members!admin_members_user_id_fkey(*)')
-      .eq('id', user.id)
-      .maybeSingle();
-    // A failed profile read must never look like "not logged in" silently.
-    if (error) console.error('[auth] profile load failed:', error.message);
+
+    // This RPC is bound to auth.uid() on the database; the browser cannot
+    // request another user's profile by supplying an arbitrary user ID.
+    const { data, error } = await supabase.rpc('get_my_profile');
+    if (error) {
+      console.error('[auth] profile load failed:', error.message);
+      if (mounted.current) setProfile(null);
+      return;
+    }
     if (!mounted.current) return;
-    setProfile(data ?? null);
+
+    const nextProfile = data as Profile | null;
+    setProfile(nextProfile);
+
     // Apply the language saved on the account, unless this browser already
     // has an explicit local choice.
-    if (data?.language && !localStorage.getItem('dzmarine-lang')) {
-      setLang(data.language, false);
+    if (nextProfile?.language && !localStorage.getItem('dzmarine-lang')) {
+      setLang(nextProfile.language, false);
     }
   }, [setLang]);
 

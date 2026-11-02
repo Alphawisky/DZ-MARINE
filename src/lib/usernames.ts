@@ -18,7 +18,7 @@ export function authErrorKey(message: string) {
   if (value.includes('duplicate key value violates unique constraint') && value.includes('profiles_username_lower_uidx')) {
     return 'auth.usernameTaken';
   }
-  if (value.includes('database error saving new user')) return 'auth.usernameSignupConflict';
+  if (value.includes('database error saving new user')) return 'auth.signupDatabaseError';
   if (value.includes('password should be') || value.includes('password is too short')) return 'auth.passwordMin';
   if (value.includes('rate limit') || value.includes('too many')) return 'auth.tooManyAttempts';
   return null;

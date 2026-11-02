@@ -84,7 +84,7 @@ describe('security migration contract', () => {
   });
 
   it('blocks banned users from listing and monetization operations', () => {
-    const sql = migration('20261102030000_block_banned_account_actions.sql');
+    const sql = migration('20261102012000_block_banned_account_actions.sql');
     expect(sql).toContain("IF NOT public.can_interact(v_user)");
     expect(sql).toContain("IF NOT public.can_interact(caller_id)");
     expect(sql).toContain("AND p.is_banned = false");

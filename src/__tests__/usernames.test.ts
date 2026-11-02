@@ -1,17 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/lib/supabase', () => ({
-  supabase: {
-    rpc: vi.fn(async (name: string) => {
-      if (name === 'username_available') return { data: false, error: null };
-      return { data: null, error: null };
-    }),
-  },
-}));
+import { describe, expect, it } from 'vitest';
 
 import {
   authErrorKey,
-  isUsernameAvailable,
   isValidUsername,
   normalizeUsername,
 } from '@/lib/usernames';
@@ -24,14 +14,11 @@ describe('username login helpers', () => {
     expect(isValidUsername('bad-name')).toBe(false);
   });
 
-  it('rejects an unavailable username', async () => {
-    await expect(isUsernameAvailable('taken_name')).resolves.toBe(false);
-  });
-
   it('maps common Supabase auth failures to translation keys', () => {
     expect(authErrorKey('Invalid login credentials')).toBe('auth.invalidCredentials');
     expect(authErrorKey('Email not confirmed')).toBe('auth.emailNotConfirmed');
     expect(authErrorKey('User already registered')).toBe('auth.emailTaken');
+    expect(authErrorKey('Database error saving new user')).toBe('auth.usernameSignupConflict');
     expect(authErrorKey('Unknown failure')).toBeNull();
   });
 });

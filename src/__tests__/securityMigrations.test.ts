@@ -119,7 +119,7 @@ describe('security migration contract', () => {
     expect(sql).toContain('IF NOT public.can_interact(v_user)');
     expect(sql).toContain('v_payment.user_id <> v_user');
     expect(sql).toContain("v_payment.status <> 'pending'");
-    expect(sql).toContain("pdf)
+
   });
 
   it('keeps admin profile listing scoped to authorized admin roles', () => {

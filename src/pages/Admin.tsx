@@ -828,6 +828,10 @@ export default function Admin() {
   }
 
   async function updatePaymentStatus(payment: Payment, status: Payment['status']) {
+    if (status === 'paid' && !payment.proof_url) {
+      setToast({ type: 'error', message: t('admin.proofRequired') });
+      return;
+    }
     try {
       const { error } = await supabase.from('payments').update({ status }).eq('id', payment.id);
       fail(error);
@@ -2101,7 +2105,13 @@ export default function Admin() {
                       </button>
                     )}
                     {payment.status === 'pending' && (
-                      <button type="button" onClick={() => void updatePaymentStatus(payment, 'paid')} className="btn-primary !px-3 !py-2 text-[10px]">
+                      <button
+                        type="button"
+                        disabled={!payment.proof_url}
+                        title={!payment.proof_url ? t('admin.proofRequired') : undefined}
+                        onClick={() => void updatePaymentStatus(payment, 'paid')}
+                        className="btn-primary !px-3 !py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-40"
+                      >
                         <Check className="h-3 w-3" /> {t('admin.markPaid')}
                       </button>
                     )}

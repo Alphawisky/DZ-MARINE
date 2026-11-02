@@ -22,7 +22,7 @@ BEGIN
   IF v_path IS NULL
      OR char_length(v_path) > 500
      OR position('..' IN v_path) > 0
-     OR v_path !~* '\\.(jpe?g|png|webp|pdf)$' THEN
+     OR v_path !~* '[.](jpe?g|png|webp|pdf)$' THEN
     RAISE EXCEPTION 'Invalid proof path';
   END IF;
 
@@ -80,7 +80,7 @@ AS $function$
 BEGIN
   IF NEW.status = 'paid' AND OLD.status IS DISTINCT FROM 'paid' THEN
     IF NEW.proof_url IS NULL
-       OR NEW.proof_url !~ ('^' || NEW.user_id::text || '/' || NEW.id::text || '/[^/]+\\.(jpe?g|png|webp|pdf)$') THEN
+       OR NEW.proof_url !~ ('^' || NEW.user_id::text || '/' || NEW.id::text || '/[^/]+[.](jpe?g|png|webp|pdf)$') THEN
       RAISE EXCEPTION 'A valid payment proof is required before confirmation' USING ERRCODE = '23514';
     END IF;
 

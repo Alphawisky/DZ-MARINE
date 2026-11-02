@@ -18,7 +18,7 @@ describe('username login helpers', () => {
     expect(authErrorKey('Invalid login credentials')).toBe('auth.invalidCredentials');
     expect(authErrorKey('Email not confirmed')).toBe('auth.emailNotConfirmed');
     expect(authErrorKey('User already registered')).toBe('auth.emailTaken');
-    expect(authErrorKey('Database error saving new user')).toBe('auth.usernameSignupConflict');
+    expect(authErrorKey('Database error saving new user')).toBe('auth.signupDatabaseError');
     expect(authErrorKey('Unknown failure')).toBeNull();
   });
 });

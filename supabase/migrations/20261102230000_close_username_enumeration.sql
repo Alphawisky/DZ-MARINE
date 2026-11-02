@@ -18,11 +18,11 @@ DECLARE
   suffix integer := 0;
 BEGIN
   requested_username := pg_catalog.lower(
-    pg_catalog.btrim(pg_catalog.coalesce(NEW.raw_user_meta_data ->> 'username', ''))
+    pg_catalog.btrim(COALESCE(NEW.raw_user_meta_data ->> 'username', ''))
   );
-  user_full_name := pg_catalog.coalesce(
+  user_full_name := COALESCE(
     NEW.raw_user_meta_data ->> 'full_name',
-    pg_catalog.split_part(pg_catalog.coalesce(NEW.email, ''), '@', 1)
+    pg_catalog.split_part(COALESCE(NEW.email, ''), '@', 1)
   );
 
   IF requested_username ~ '^[a-z0-9_]{3,30}$' THEN
@@ -67,7 +67,7 @@ BEGIN
       ELSE
         candidate := pg_catalog.left(
           base_username,
-          pg_catalog.greatest(3, 20 - pg_catalog.length(suffix::text))
+          GREATEST(3, 20 - pg_catalog.length(suffix::text))
         ) || '_' || uid_suffix || '_' || suffix::text;
       END IF;
 

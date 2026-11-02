@@ -87,6 +87,10 @@ describe('security migration contract', () => {
     const sql = migration('20261102030000_block_banned_account_actions.sql');
     expect(sql).toContain("IF NOT public.can_interact(v_user)");
     expect(sql).toContain("IF NOT public.can_interact(caller_id)");
+    expect(sql).toContain("AND p.is_banned = false");
+    expect(sql).toContain("AND NOT EXISTS (");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.has_admin_permission");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.is_owner_admin");
     expect(sql).toContain("public.can_interact((SELECT auth.uid()))");
     expect(sql).toContain("protect_listing_insert()");
     expect(sql).toContain("protect_listing_update()");

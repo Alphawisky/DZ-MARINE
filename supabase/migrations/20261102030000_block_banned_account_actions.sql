@@ -13,6 +13,10 @@ BEGIN
     RETURN false;
   END IF;
 
+  IF NOT public.can_interact(caller_id) THEN
+    RETURN false;
+  END IF;
+
   RETURN EXISTS (
     SELECT 1
     FROM public.profiles AS p
@@ -39,6 +43,7 @@ AS $function$
     WHERE am.user_id = (SELECT auth.uid())
       AND am.is_active = true
       AND p.is_banned = false
+      AND public.can_interact(am.user_id)
       AND NOT EXISTS (
         SELECT 1
         FROM public.bans AS b

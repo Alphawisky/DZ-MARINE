@@ -134,7 +134,7 @@ export default function Signup() {
                   setUsername(e.target.value.toLowerCase());
                   setUsernameState('idle');
                 }}
-                                autoComplete="username"
+                autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={30}

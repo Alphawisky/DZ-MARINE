@@ -39,6 +39,28 @@ import SellerRating from '@/components/SellerRating';
 import MessageSellerButton from '@/components/MessageSellerButton';
 import { absoluteUrl, productJsonLd, usePageMeta } from '@/lib/seo';
 
+
+
+function getOrCreateViewVisitorKey(): string | null {
+  try {
+    const storageKey = 'dzmarine-viewer-key';
+    const existing = window.localStorage.getItem(storageKey);
+    if (
+      existing &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)
+    ) {
+      return existing;
+    }
+
+    const visitorKey = window.crypto.randomUUID();
+    window.localStorage.setItem(storageKey, visitorKey);
+    return visitorKey;
+  } catch {
+    // Do not block the listing page if browser storage is unavailable.
+    return null;
+  }
+}
+
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>();
   const { t, lang } = useUi();
@@ -124,12 +146,17 @@ export default function ListingDetail() {
           .sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order)
           .map((i: { url: string }) => i.url)
       );
-      // Count one view per approved listing per browser session, not on every mount.
-      const viewKey = `dzmarine-view-${id}`;
-      if (data.status === 'approved' && !sessionStorage.getItem(viewKey)) {
-        sessionStorage.setItem(viewKey, '1');
-        await supabase.from('listing_views').insert({ listing_id: id! });
-        await supabase.rpc('increment_view', { p_listing_id: id! });
+      // The database deduplicates one view per listing/browser or account per UTC day.
+      // Anonymous visitors use a persistent random browser key; authenticated users
+      // are deduplicated by auth.uid() on the server.
+      if (data.status === 'approved') {
+        const visitorKey = profile ? null : getOrCreateViewVisitorKey();
+        if (profile || visitorKey) {
+          await supabase.rpc('increment_view', {
+            p_listing_id: id!,
+            p_visitor_key: visitorKey,
+          });
+        }
       }
       if (profile) {
         const { data: favs } = await supabase

@@ -1,5 +1,3 @@
-import { supabase } from '@/lib/supabase';
-
 /** Usernames are lowercase Latin letters, numbers and underscores. */
 export const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
 

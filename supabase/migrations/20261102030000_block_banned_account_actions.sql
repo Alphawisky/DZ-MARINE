@@ -117,7 +117,7 @@ BEGIN
     'duration_days', v_days
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_listing_phone(p_listing_id uuid)
  RETURNS text
@@ -143,7 +143,7 @@ AS $function$
       OR public.is_admin()
     )
     AND public.can_interact((SELECT auth.uid()));
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.increment_phone_clicks(p_listing_id uuid)
  RETURNS void
@@ -194,7 +194,7 @@ BEGIN
       AND l.expires_at > pg_catalog.now();
   END IF;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.protect_listing_insert()
  RETURNS trigger
@@ -220,7 +220,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.protect_listing_update()
  RETURNS trigger
@@ -280,7 +280,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.publish_listing(p_listing_id uuid)
  RETURNS jsonb
@@ -336,7 +336,7 @@ BEGIN
 
   RETURN jsonb_build_object('status', 'pending');
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.refresh_listing(p_listing_id uuid)
  RETURNS jsonb
@@ -400,7 +400,7 @@ BEGIN
     'next_refresh_at', now() + v_cooldown
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.subscribe_to_plan(p_plan_id uuid)
  RETURNS jsonb
@@ -534,6 +534,6 @@ BEGIN
     'store_id', v_store_id
   );
 END;
-$function$
+$function$;
 
 NOTIFY pgrst, 'reload schema';

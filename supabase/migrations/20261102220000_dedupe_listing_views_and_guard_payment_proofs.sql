@@ -122,7 +122,47 @@ BEGIN
   IF v_path IS NULL
      OR char_length(v_path) > 500
      OR position('..' IN v_path) > 0
-     OR v_path !~* '\\.(jpe?g|png|webp|pdf)$' THEN
+     OR v_path !~* '\.(jpe?g|png|webp|pdf) THEN
+    RAISE EXCEPTION 'Invalid proof path' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT *
+  INTO v_payment
+  FROM public.payments
+  WHERE id = p_payment_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Payment not found' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF v_payment.user_id <> v_user THEN
+    RAISE EXCEPTION 'Not allowed' USING ERRCODE = '42501';
+  END IF;
+
+  IF v_payment.status <> 'pending' THEN
+    RAISE EXCEPTION 'Payment is not pending' USING ERRCODE = '22023';
+  END IF;
+
+  IF v_path NOT LIKE v_payment.user_id::text || '/%' THEN
+    RAISE EXCEPTION 'Invalid proof path' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.payments
+  SET proof_url = v_path,
+      proof_uploaded_at = pg_catalog.now()
+  WHERE id = p_payment_id;
+
+  RETURN jsonb_build_object(
+    'payment_id', p_payment_id,
+    'proof_url', v_path,
+    'proof_uploaded_at', pg_catalog.now()
+  );
+END;
+$function$;
+
+NOTIFY pgrst, 'reload schema';
+ THEN
     RAISE EXCEPTION 'Invalid proof path' USING ERRCODE = '22023';
   END IF;
 

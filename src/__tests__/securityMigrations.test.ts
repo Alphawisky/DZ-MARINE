@@ -70,7 +70,7 @@ describe('security migration contract', () => {
 
 
   it('protects admin membership checks and prevents repeated phone-click inflation', () => {
-    const sql = migration('20261102020000_harden_admin_helpers_and_phone_clicks.sql');
+    const sql = migration('20261102011105_harden_admin_helpers_and_phone_clicks.sql');
     expect(sql).toContain('p_user_id <> caller_id AND NOT public.is_admin()');
     expect(sql).toContain('AND ((SELECT auth.uid()) IS NULL OR public.is_admin())');
     expect(sql).toContain('SET search_path =');

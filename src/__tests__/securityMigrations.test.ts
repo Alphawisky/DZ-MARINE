@@ -58,7 +58,7 @@ describe('security migration contract', () => {
     expect(sql).toContain('CREATE TRIGGER trg_protect_conversation_update');
   });
   it('runs public read RPCs as the caller and restricts admin authorization RPCs', () => {
-    const sql = migration('20261102010000_harden_remaining_public_rpcs.sql');
+    const sql = migration('20261102010228_harden_remaining_public_rpcs.sql');
     expect(sql).toContain('ALTER FUNCTION public.category_listing_counts() SECURITY INVOKER');
     expect(sql).toContain('ALTER FUNCTION public.get_public_profiles(uuid[]) SECURITY INVOKER');
     expect(sql).toContain('SECURITY INVOKER');
@@ -119,6 +119,14 @@ describe('security migration contract', () => {
     expect(sql).toContain('IF NOT public.can_interact(v_user)');
     expect(sql).toContain('v_payment.user_id <> v_user');
     expect(sql).toContain("v_payment.status <> 'pending'");
+  });
+
+  it('keeps admin profile listing scoped to authorized admin roles', () => {
+    const sql = migration('20261101234353_admin_list_profiles_rpc.sql');
+    expect(sql).toContain('caller.is_active = true');
+    expect(sql).toContain("caller_profile.role = 'admin'");
+    expect(sql).toContain("caller.permissions && ARRAY['manage_users', 'manage_subscriptions']::text[]");
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.admin_list_profiles() FROM PUBLIC, anon');
   });
 
 });

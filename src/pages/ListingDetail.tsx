@@ -41,26 +41,6 @@ import { absoluteUrl, productJsonLd, usePageMeta } from '@/lib/seo';
 
 
 
-function getOrCreateViewVisitorKey(): string | null {
-  try {
-    const storageKey = 'dzmarine-viewer-key';
-    const existing = window.localStorage.getItem(storageKey);
-    if (
-      existing &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)
-    ) {
-      return existing;
-    }
-
-    const visitorKey = window.crypto.randomUUID();
-    window.localStorage.setItem(storageKey, visitorKey);
-    return visitorKey;
-  } catch {
-    // Do not block the listing page if browser storage is unavailable.
-    return null;
-  }
-}
-
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>();
   const { t, lang } = useUi();
@@ -146,16 +126,15 @@ export default function ListingDetail() {
           .sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order)
           .map((i: { url: string }) => i.url)
       );
-      // The database deduplicates one view per listing/browser or account per UTC day.
-      // Anonymous visitors use a persistent random browser key; authenticated users
-      // are deduplicated by auth.uid() on the server.
+      // View counting is routed through the Edge Function so anonymous
+      // visitors cannot choose their own deduplication key.
       if (data.status === 'approved') {
-        const visitorKey = profile ? null : getOrCreateViewVisitorKey();
-        if (profile || visitorKey) {
-          await supabase.rpc('increment_view', {
-            p_listing_id: id!,
-            p_visitor_key: visitorKey,
+        try {
+          await supabase.functions.invoke('record-listing-view', {
+            body: { listing_id: id! },
           });
+        } catch {
+          // View counting must never block listing details.
         }
       }
       if (profile) {

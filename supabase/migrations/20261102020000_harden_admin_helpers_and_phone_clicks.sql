@@ -50,8 +50,7 @@ AS $function$
   SELECT am.user_id
   FROM public.admin_members AS am
   WHERE am.is_owner = true
-    AND (SELECT auth.uid()) IS NOT NULL
-    AND public.is_admin()
+    AND ((SELECT auth.uid()) IS NULL OR public.is_admin())
   LIMIT 1;
 $function$;
 

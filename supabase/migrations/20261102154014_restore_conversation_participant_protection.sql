@@ -5,7 +5,7 @@
 CREATE OR REPLACE FUNCTION public.protect_conversation_update()
 RETURNS trigger
 LANGUAGE plpgsql
-SET search_path = public
+SET search_path = pg_catalog, public, extensions, pg_temp
 AS $$
 BEGIN
   IF NEW.buyer_id IS DISTINCT FROM OLD.buyer_id
@@ -19,7 +19,7 @@ BEGIN
   END IF;
 
   IF NEW.last_message_at < OLD.last_message_at
-     OR NEW.last_message_at > now() + interval '5 minutes' THEN
+     OR NEW.last_message_at > pg_catalog.now() + interval '5 minutes' THEN
     RAISE EXCEPTION 'Invalid conversation timestamp';
   END IF;
 

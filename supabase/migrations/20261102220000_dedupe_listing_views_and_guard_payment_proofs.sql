@@ -122,7 +122,7 @@ BEGIN
   IF v_path IS NULL
      OR char_length(v_path) > 500
      OR position('..' IN v_path) > 0
-     OR v_path !~* '\.(jpe?g|png|webp|pdf) THEN
+     OR v_path !~* '\.(jpe?g|png|webp|pdf)$' THEN
     RAISE EXCEPTION 'Invalid proof path' USING ERRCODE = '22023';
   END IF;
 

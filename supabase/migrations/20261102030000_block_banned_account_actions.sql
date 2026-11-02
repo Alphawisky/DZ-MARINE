@@ -1,3 +1,77 @@
+-- A ban must remove administrative authority as well as marketplace access.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+DECLARE
+  caller_id uuid := (SELECT auth.uid());
+BEGIN
+  IF caller_id IS NULL THEN
+    RETURN false;
+  END IF;
+
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.profiles AS p
+    JOIN public.admin_members AS am ON am.user_id = p.id
+    WHERE p.id = caller_id
+      AND p.role = 'admin'
+      AND p.is_banned = false
+      AND am.is_active = true
+  );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.has_admin_permission(p_permission text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT COALESCE((
+    SELECT am.is_owner OR p_permission = ANY(am.permissions)
+    FROM public.admin_members AS am
+    JOIN public.profiles AS p ON p.id = am.user_id
+    WHERE am.user_id = (SELECT auth.uid())
+      AND am.is_active = true
+      AND p.is_banned = false
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.bans AS b
+        WHERE b.user_id = am.user_id
+          AND b.active = true
+      )
+  ), false);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_owner_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.admin_members AS am
+    JOIN public.profiles AS p ON p.id = am.user_id
+    WHERE am.user_id = (SELECT auth.uid())
+      AND am.is_owner = true
+      AND am.is_active = true
+      AND p.is_banned = false
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.bans AS b
+        WHERE b.user_id = am.user_id
+          AND b.active = true
+      )
+  );
+$function$;
+
 -- Block banned accounts from all listing and monetization actions, even when
 -- they call the SECURITY DEFINER RPCs directly or bypass the browser UI.
 -- Existing unpaid payment-proof submission is intentionally not changed.

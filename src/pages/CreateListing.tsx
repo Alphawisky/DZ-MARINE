@@ -7,6 +7,7 @@ import BackArrow from '@/components/BackArrow';
 import { WILAYAS, wilayaLabel, type Category } from '@/lib/types';
 import { COMMUNES } from '@/lib/communes';
 import { areListingTitlesSimilar, type ListingDuplicate } from '@/lib/listingDuplicates';
+import { validateImageFile, imageExtension } from '@/lib/uploadValidation';
 
 type Contact = { id: string | undefined; label: string; phone: string };
 
@@ -111,14 +112,24 @@ export default function CreateListing() {
     })();
   }, []);
 
-  function onFilesPicked(e: ChangeEvent<HTMLInputElement>) {
+  async function onFilesPicked(e: ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(e.target.files ?? []);
-    const merged = [...files, ...picked].slice(0, 10);
-    if ([...files, ...picked].length > 10) {
+    e.target.value = '';
+    if (!picked.length) return;
+
+    const checks = await Promise.all(picked.map(async (file) => ({
+      file,
+      error: await validateImageFile(file),
+    })));
+    const valid = checks.filter((item) => !item.error).map((item) => item.file);
+    const rejected = checks.some((item) => Boolean(item.error));
+    const merged = [...files, ...valid];
+    if (merged.length > 10) {
       setError(t('create.imageError'));
-    } else {
-      setError(null);
+      setFiles(merged.slice(0, 10));
+      return;
     }
+    setError(rejected ? t('create.imageError') : null);
     setFiles(merged);
   }
 
@@ -131,9 +142,13 @@ export default function CreateListing() {
     if (!user) return [];
     const urls: string[] = [];
     for (let i = 0; i < files.length; i++) {
-      const ext = files[i].name.split('.').pop() ?? 'jpg';
+      if (await validateImageFile(files[i])) continue;
+      const ext = imageExtension(files[i].type);
       const path = `${user.id}/${listingId}/${i}-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from('listings').upload(path, files[i], { upsert: true });
+      const { error } = await supabase.storage.from('listings').upload(path, files[i], {
+        upsert: false,
+        contentType: files[i].type,
+      });
       if (error) continue;
       const { data } = supabase.storage.from('listings').getPublicUrl(path);
       urls.push(data.publicUrl);
@@ -474,7 +489,7 @@ export default function CreateListing() {
                   </button>
                 )}
               </div>
-              <input ref={fileRef} type="file" accept="image/*" multiple className="sr-only" onChange={onFilesPicked} />
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={onFilesPicked} />
             </div>
           </div>
         )}

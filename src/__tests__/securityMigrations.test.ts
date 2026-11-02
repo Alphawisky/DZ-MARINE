@@ -57,4 +57,15 @@ describe('security migration contract', () => {
     expect(sql).toContain('NEW.listing_id IS DISTINCT FROM OLD.listing_id');
     expect(sql).toContain('CREATE TRIGGER trg_protect_conversation_update');
   });
+  it('runs public read RPCs as the caller and restricts admin authorization RPCs', () => {
+    const sql = migration('20261102010000_harden_remaining_public_rpcs.sql');
+    expect(sql).toContain('ALTER FUNCTION public.category_listing_counts() SECURITY INVOKER');
+    expect(sql).toContain('ALTER FUNCTION public.get_public_profiles(uuid[]) SECURITY INVOKER');
+    expect(sql).toContain('SECURITY INVOKER');
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.has_admin_permission(text)');
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.is_owner_admin()');
+    expect(sql).toContain('TO authenticated, service_role');
+    expect(sql).toContain('CREATE OR REPLACE FUNCTION public.is_admin()');
+  });
+
 });

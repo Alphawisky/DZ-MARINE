@@ -68,4 +68,17 @@ describe('security migration contract', () => {
     expect(sql).toContain('CREATE OR REPLACE FUNCTION public.is_admin()');
   });
 
+  it('limits administrator helper disclosure and deduplicates phone clicks', () => {
+    const sql = migration('20261102020000_harden_admin_helpers_and_phone_clicks.sql');
+    expect(sql).toContain('SET search_path =');
+    expect(sql).toContain('p_user_id <> caller_id AND NOT public.is_admin()');
+    expect(sql).toContain('AND public.is_admin()');
+    expect(sql).toContain('PRIMARY KEY (listing_id, viewer_id)');
+    expect(sql).toContain('IS DISTINCT FROM EXCLUDED.clicked_on');
+    expect(sql).toContain("l.status = 'approved'");
+    expect(sql).toContain('l.expires_at > pg_catalog.now()');
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.increment_phone_clicks(uuid)');
+    expect(sql).toContain('TO authenticated, service_role');
+  });
+
 });

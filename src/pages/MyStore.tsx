@@ -26,6 +26,7 @@ import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import BackArrow from '@/components/BackArrow';
 import { WILAYAS, wilayaLabel, type Listing, type Store } from '@/lib/types';
+import { validateImageFile, imageExtension } from '@/lib/uploadValidation';
 
 type StoreSubscription = {
   plan_id: string;
@@ -153,9 +154,13 @@ export default function MyStore() {
   async function uploadTo(bucket: string, file: File, prefix: string): Promise<string | null> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
-    const ext = file.name.split('.').pop() ?? 'jpg';
+    if (await validateImageFile(file)) return null;
+    const ext = imageExtension(file.type);
     const path = `${user.id}/${prefix}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true });
+    const { error } = await supabase.storage.from(bucket).upload(path, file, {
+      upsert: false,
+      contentType: file.type,
+    });
     if (error) return null;
     return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   }
@@ -392,7 +397,7 @@ export default function MyStore() {
                   )}
                   <label className="btn-secondary cursor-pointer">
                     <ImagePlus className="h-4 w-4" />
-                    <input type="file" accept="image/*" className="sr-only"
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only"
                       onChange={(e: ChangeEvent<HTMLInputElement>) => {
                         setLogoFile(e.target.files?.[0] ?? null);
                       }} />
@@ -411,7 +416,7 @@ export default function MyStore() {
                   )}
                   <label className="btn-secondary cursor-pointer">
                     <ImagePlus className="h-4 w-4" />
-                    <input type="file" accept="image/*" className="sr-only"
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only"
                       onChange={(e: ChangeEvent<HTMLInputElement>) => {
                         setCoverFile(e.target.files?.[0] ?? null);
                       }} />
@@ -717,7 +722,7 @@ export default function MyStore() {
                         )}
                         <label className="btn-secondary cursor-pointer">
                           <ImagePlus className="h-4 w-4" />
-                          <input type="file" accept="image/*" className="sr-only"
+                          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only"
                             onChange={(e: ChangeEvent<HTMLInputElement>) => {
                               setLogoFile(e.target.files?.[0] ?? null);
                             }} />
@@ -738,7 +743,7 @@ export default function MyStore() {
                         )}
                         <label className="btn-secondary cursor-pointer">
                           <ImagePlus className="h-4 w-4" />
-                          <input type="file" accept="image/*" className="sr-only"
+                          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only"
                             onChange={(e: ChangeEvent<HTMLInputElement>) => {
                               setCoverFile(e.target.files?.[0] ?? null);
                             }} />

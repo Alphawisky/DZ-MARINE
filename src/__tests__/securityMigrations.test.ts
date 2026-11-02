@@ -119,7 +119,32 @@ describe('security migration contract', () => {
     expect(sql).toContain('IF NOT public.can_interact(v_user)');
     expect(sql).toContain('v_payment.user_id <> v_user');
     expect(sql).toContain("v_payment.status <> 'pending'");
-    expect(sql).toContain(String.raw\`v_path !~* '\.(jpe?g|png|webp|pdf)
+    expect(sql).toContain("pdf)
+  });
+
+  it('keeps admin profile listing scoped to authorized admin roles', () => {
+    const sql = migration('20261101234353_admin_list_profiles_rpc.sql');
+    expect(sql).toContain('caller.is_active = true');
+    expect(sql).toContain("caller_profile.role = 'admin'");
+    expect(sql).toContain("caller.permissions && ARRAY['manage_users', 'manage_subscriptions']::text[]");
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.admin_list_profiles() FROM PUBLIC, anon');
+  });
+
+});
+\`);
+  });
+
+  it('keeps admin profile listing scoped to authorized admin roles', () => {
+    const sql = migration('20261101234353_admin_list_profiles_rpc.sql');
+    expect(sql).toContain('caller.is_active = true');
+    expect(sql).toContain("caller_profile.role = 'admin'");
+    expect(sql).toContain("caller.permissions && ARRAY['manage_users', 'manage_subscriptions']::text[]");
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.admin_list_profiles() FROM PUBLIC, anon');
+  });
+
+});
+");
+    expect(sql).not.toContain("v_path !~* '\\.");
   });
 
   it('keeps admin profile listing scoped to authorized admin roles', () => {

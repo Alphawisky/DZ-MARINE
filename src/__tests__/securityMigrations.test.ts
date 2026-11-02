@@ -83,4 +83,16 @@ describe('security migration contract', () => {
     expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.increment_phone_clicks(uuid)');
   });
 
+  it('blocks banned users from listing and monetization operations', () => {
+    const sql = migration('20261102030000_block_banned_account_actions.sql');
+    expect(sql).toContain("IF NOT public.can_interact(v_user)");
+    expect(sql).toContain("IF NOT public.can_interact(caller_id)");
+    expect(sql).toContain("public.can_interact((SELECT auth.uid()))");
+    expect(sql).toContain("protect_listing_insert()");
+    expect(sql).toContain("protect_listing_update()");
+    expect(sql).toContain("Account is suspended");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.get_listing_phone");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.increment_phone_clicks");
+  });
+
 });

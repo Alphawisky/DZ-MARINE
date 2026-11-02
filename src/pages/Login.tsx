@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { isAdminTeamMember } from '@/lib/adminPermissions';
 import type { Profile } from '@/lib/types';
 import BackArrow from '@/components/BackArrow';
-import { authErrorKey, resolveLoginEmail } from '@/lib/usernames';
+import { authErrorKey } from '@/lib/usernames';
 
 export default function Login() {
   const { t } = useUi();
@@ -30,27 +30,41 @@ export default function Login() {
     setLoading(true);
 
     try {
-      let email = identifier.trim();
+      const loginIdentifier = identifier.trim();
+      let userSignedIn = false;
 
-      // The same field accepts an email or a username. Usernames are resolved
-      // to their auth email before Supabase Auth verifies the password.
-      if (!email.includes('@')) {
-        const resolved = await resolveLoginEmail(email);
-        if (!resolved) {
+      if (loginIdentifier.includes('@')) {
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+          email: loginIdentifier,
+          password,
+        });
+        if (signInError) {
+          const key = authErrorKey(signInError.message);
+          setError(key ? t(key) : signInError.message);
+          return;
+        }
+        userSignedIn = !!data.user;
+      } else {
+        // Username lookup and password verification happen inside the trusted Edge Function.
+        // The browser receives only the session tokens, never the account email.
+        const { data, error: usernameLoginError } = await supabase.functions.invoke('username-login', {
+          body: { username: loginIdentifier, password },
+        });
+        if (usernameLoginError || !data?.session?.access_token || !data?.session?.refresh_token) {
           setError(t('auth.invalidCredentials'));
           return;
         }
-        email = resolved;
+
+        const { data: sessionData, error: sessionError } = await supabase.auth.setSession(data.session);
+        if (sessionError) {
+          const key = authErrorKey(sessionError.message);
+          setError(key ? t(key) : sessionError.message);
+          return;
+        }
+        userSignedIn = !!sessionData.user;
       }
 
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) {
-        const key = authErrorKey(signInError.message);
-        setError(key ? t(key) : signInError.message);
-        return;
-      }
-
-      if (data.user) {
+      if (userSignedIn) {
         const { data: profile, error: profileError } = await supabase.rpc('get_my_profile');
         if (profileError) console.error('[login] profile load failed:', profileError.message);
         if (isAdminTeamMember(profile as Profile | null)) {

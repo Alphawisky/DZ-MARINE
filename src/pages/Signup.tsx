@@ -6,12 +6,11 @@ import { useUi } from '@/lib/i18n';
 import BackArrow from '@/components/BackArrow';
 import {
   authErrorKey,
-  isUsernameAvailable,
   isValidUsername,
   normalizeUsername,
 } from '@/lib/usernames';
 
-type UsernameState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
+type UsernameState = 'idle' | 'invalid';
 
 export default function Signup() {
   const { t } = useUi();
@@ -27,27 +26,6 @@ export default function Signup() {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
-
-  async function checkUsername() {
-    const value = normalizeUsername(username);
-    if (!value) {
-      setUsernameState('idle');
-      return false;
-    }
-    if (!isValidUsername(value)) {
-      setUsernameState('invalid');
-      return false;
-    }
-    setUsernameState('checking');
-    try {
-      const available = await isUsernameAvailable(value);
-      setUsernameState(available ? 'available' : 'taken');
-      return available;
-    } catch {
-      setUsernameState('idle');
-      return false;
-    }
-  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -66,13 +44,6 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const available = await isUsernameAvailable(normalizedUsername);
-      if (!available) {
-        setUsernameState('taken');
-        setError(t('auth.usernameTaken'));
-        return;
-      }
-
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -126,14 +97,6 @@ export default function Signup() {
     );
   }
 
-  const usernameMessage = {
-    idle: t('auth.usernameHint'),
-    checking: t('auth.checkingUsername'),
-    available: t('auth.usernameAvailable'),
-    taken: t('auth.usernameTaken'),
-    invalid: t('auth.usernameInvalid'),
-  }[usernameState];
-
   return (
     <div className="container-page flex min-h-[70vh] items-center justify-center py-12">
       <div className="card relative w-full max-w-md p-8 animate-fade-in">
@@ -171,8 +134,7 @@ export default function Signup() {
                   setUsername(e.target.value.toLowerCase());
                   setUsernameState('idle');
                 }}
-                onBlur={() => void checkUsername()}
-                autoComplete="username"
+                                autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={30}
@@ -180,14 +142,11 @@ export default function Signup() {
               />
             </div>
             <p className={`mt-1.5 text-[11px] leading-relaxed ${
-              usernameState === 'available'
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : usernameState === 'taken' || usernameState === 'invalid'
-                  ? 'text-red-500'
-                  : 'text-slate-400'
+              usernameState === 'invalid'
+                ? 'text-red-500'
+                : 'text-slate-400'
             }`}>
-              {usernameState === 'checking' && <Loader2 className="me-1 inline h-3 w-3 animate-spin" />}
-              {usernameMessage}
+              {usernameState === 'invalid' ? t('auth.usernameInvalid') : t('auth.usernameHint')}
             </p>
           </div>
 

@@ -749,7 +749,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'auth.usernameHint': '3 à 30 lettres latines, chiffres ou _.',
     'auth.usernameInvalid': "Nom d'utilisateur invalide : 3 à 30 lettres latines, chiffres ou _.",
     'auth.usernameTaken': "Ce nom d'utilisateur est déjà utilisé. Choisissez-en un autre.",
-    'auth.usernameSignupConflict': "L'inscription n'a pas abouti. Le nom d'utilisateur est peut-être déjà utilisé ; essayez-en un autre ou réessayez plus tard.",
+    'auth.signupDatabaseError': "L'inscription n'a pas pu être terminée. Réessayez plus tard ou contactez l'assistance si le problème persiste.",
     'auth.usernameAvailable': "Nom d'utilisateur disponible.",
     'auth.checkingUsername': "Vérification du nom d'utilisateur...",
     'auth.invalidCredentials': 'E-mail/nom d’utilisateur ou mot de passe incorrect.',

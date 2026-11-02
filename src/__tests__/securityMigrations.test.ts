@@ -101,7 +101,7 @@ describe('security migration contract', () => {
 
 
   it('deduplicates public listing views and blocks direct view-row inserts', () => {
-    const sql = migration('20261102220000_dedupe_listing_views_and_guard_payment_proofs.sql');
+    const sql = migration('20261102121851_dedupe_listing_views_and_guard_payment_proofs.sql');
     expect(sql).toContain('ADD COLUMN IF NOT EXISTS visitor_key uuid');
     expect(sql).toContain('listing_views_user_daily_unique');
     expect(sql).toContain('listing_views_visitor_daily_unique');
@@ -113,7 +113,7 @@ describe('security migration contract', () => {
   });
 
   it('requires active accounts before attaching payment proofs and validates file extensions', () => {
-    const sql = migration('20261102220000_dedupe_listing_views_and_guard_payment_proofs.sql');
+    const sql = migration('20261102121851_dedupe_listing_views_and_guard_payment_proofs.sql');
     expect(sql).toContain('CREATE OR REPLACE FUNCTION public.attach_payment_proof');
     expect(sql).toContain('IF NOT public.can_interact(v_user)');
     expect(sql).toContain('v_payment.user_id <> v_user');

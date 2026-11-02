@@ -19,6 +19,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Capture npm audit report
+        run: npm audit --json > npm-audit.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          retention-days: 1
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

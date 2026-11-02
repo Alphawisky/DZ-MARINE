@@ -9,22 +9,16 @@ export function isValidUsername(value: string) {
   return USERNAME_RE.test(normalizeUsername(value));
 }
 
-/** Returns true when the username is free (or belongs to the signed-in user). */
-export async function isUsernameAvailable(value: string) {
-  const username = normalizeUsername(value);
-  if (!isValidUsername(username)) return false;
-
-  const { data, error } = await supabase.rpc('username_available', { p_username: username });
-  if (error) throw error;
-  return data === true;
-}
-
 /** Maps Supabase auth errors to stable, user-facing translation keys. */
 export function authErrorKey(message: string) {
   const value = message.toLowerCase();
   if (value.includes('invalid login') || value.includes('invalid credentials')) return 'auth.invalidCredentials';
   if (value.includes('email not confirmed')) return 'auth.emailNotConfirmed';
   if (value.includes('user already registered') || value.includes('already registered')) return 'auth.emailTaken';
+  if (value.includes('database error saving new user') ||
+      (value.includes('duplicate key value violates unique constraint') && value.includes('profiles_username_lower_uidx'))) {
+    return 'auth.usernameSignupConflict';
+  }
   if (value.includes('password should be') || value.includes('password is too short')) return 'auth.passwordMin';
   if (value.includes('rate limit') || value.includes('too many')) return 'auth.tooManyAttempts';
   return null;

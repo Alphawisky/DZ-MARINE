@@ -21,16 +21,6 @@ export async function isUsernameAvailable(value: string) {
   return data === true;
 }
 
-/** Resolves a username to the auth email used by signInWithPassword. */
-export async function resolveLoginEmail(username: string) {
-  const normalized = normalizeUsername(username);
-  if (!normalized) return null;
-
-  const { data, error } = await supabase.rpc('resolve_login_email', { p_username: normalized });
-  if (error) throw error;
-  return typeof data === 'string' && data.length > 0 ? data : null;
-}
-
 /** Maps Supabase auth errors to stable, user-facing translation keys. */
 export function authErrorKey(message: string) {
   const value = message.toLowerCase();

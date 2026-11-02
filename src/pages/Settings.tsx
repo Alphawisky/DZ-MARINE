@@ -6,7 +6,6 @@ import { useAuth } from '@/lib/auth';
 import { WILAYAS, wilayaLabel } from '@/lib/types';
 import {
   authErrorKey,
-  isUsernameAvailable,
   isValidUsername,
   normalizeUsername,
 } from '@/lib/usernames';
@@ -55,29 +54,15 @@ export default function Settings() {
     setSaving(true);
     setMessage(null);
 
-    try {
-      const available = await isUsernameAvailable(normalizedUsername);
-      if (!available) {
-        setSaving(false);
-        setMessageOk(false);
-        setMessage(t('auth.usernameTaken'));
-        return;
-      }
-    } catch {
-      setSaving(false);
-      setMessageOk(false);
-      setMessage(t('common.error'));
-      return;
-    }
-
     const { error: profileError } = await supabase
       .from('profiles')
       .update({ full_name: fullName, username: normalizedUsername, wilaya: wilaya || null })
       .eq('id', profile.id);
     if (profileError) {
+      const key = authErrorKey(profileError.message);
       setSaving(false);
       setMessageOk(false);
-      setMessage(profileError.message);
+      setMessage(key ? t(key) : profileError.message);
       return;
     }
 

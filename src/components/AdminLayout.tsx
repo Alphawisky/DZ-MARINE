@@ -47,8 +47,15 @@ export default function AdminLayout() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const mainRef = useRef<HTMLElement | null>(null);
+  const mobileNavRef = useRef<HTMLElement | null>(null);
 
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (mobileOpen && mobileNavRef.current) {
+      mobileNavRef.current.scrollTop = 0;
+    }
+  }, [mobileOpen]);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('dzmarine-admin-sidebar') === 'collapsed');
   const [accountOpen, setAccountOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -259,7 +266,7 @@ export default function AdminLayout() {
           </button>
         </div>
 
-        <nav className="admin-scroll flex-1 overflow-y-auto px-3 py-4">
+        <nav ref={mobileNavRef} className="admin-scroll min-h-0 flex-1 overscroll-contain overflow-y-auto px-3 py-4">
           {ADMIN_TAB_GROUPS.map((group) => {
             const tabs = ADMIN_TABS.filter((tab) => tab.group === group.key && allowedTabs.includes(tab.key));
             if (tabs.length === 0) return null;

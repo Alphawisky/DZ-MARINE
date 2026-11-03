@@ -211,7 +211,7 @@ export default function AdminLayout() {
   const sidebarWidth = collapsed ? 'lg:w-[84px]' : 'lg:w-[280px]';
 
   return (
-    <div className={`admin-shell ${adminTheme} flex h-screen overflow-hidden`} data-admin-theme={adminTheme}>
+    <div className={`admin-shell admin-layout-v2 ${adminTheme} flex h-screen overflow-hidden`} data-admin-theme={adminTheme}>
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
@@ -221,7 +221,7 @@ export default function AdminLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 z-50 flex w-[280px] shrink-0 flex-col border-[var(--admin-border)] bg-[var(--admin-bg-2)] transition-[width,transform] duration-300 ltr:left-0 ltr:border-r rtl:right-0 rtl:border-l lg:static ${sidebarWidth} ${
+        className={`admin-sidebar-v2 fixed inset-y-0 z-50 flex w-[280px] shrink-0 flex-col border-[var(--admin-border)] bg-[var(--admin-bg-2)] transition-[width,transform] duration-300 ltr:left-0 ltr:border-r rtl:right-0 rtl:border-l lg:static ${sidebarWidth} ${
           mobileOpen ? 'translate-x-0' : 'max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
       >
@@ -369,7 +369,7 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 shrink-0 border-b border-[var(--admin-border)] bg-[var(--admin-bg)]/90 backdrop-blur-xl">
+        <header className="admin-topbar-v2 sticky top-0 z-30 shrink-0 border-b border-[var(--admin-border)] bg-[var(--admin-bg)]/90 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-2 px-3 sm:px-5 lg:px-7">
             <button
               type="button"
@@ -550,8 +550,8 @@ export default function AdminLayout() {
           )}
         </header>
 
-        <main ref={mainRef} className="admin-grid-bg flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
+        <main ref={mainRef} className="admin-grid-bg admin-main-v2 flex-1 overflow-y-auto">
+          <div className="admin-content-v2 mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>

@@ -33,7 +33,7 @@ export function AdminPageHeader({
 }) {
   const { t } = useUi();
   return (
-    <div className="admin-rise flex flex-col gap-4 border-b border-[var(--admin-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="admin-page-header-v2 admin-rise flex flex-col gap-4 border-b border-[var(--admin-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 items-start gap-3.5">
         <span className={`admin-icon-tile admin-tile-${tone} h-11 w-11`}>
           <Icon className="h-5 w-5" />
@@ -83,7 +83,7 @@ export function AdminStatCard({
     <button
       type="button"
       onClick={onClick}
-      className={`admin-stat-card admin-rise admin-tone-${tone} group relative overflow-hidden rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-panel)] p-5 text-start shadow-[var(--admin-shadow)] transition duration-200 hover:-translate-y-1 hover:border-[var(--admin-border-strong)]`}
+      className={`admin-stat-card admin-stat-card-v2 admin-rise admin-tone-${tone} group relative overflow-hidden rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-panel)] p-5 text-start shadow-[var(--admin-shadow)] transition duration-200 hover:-translate-y-1 hover:border-[var(--admin-border-strong)]`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -116,7 +116,7 @@ export function AdminSection({
   className?: string;
 }) {
   return (
-    <section className={`admin-section admin-rise rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-panel)] shadow-[var(--admin-shadow)] ${className}`}>
+    <section className={`admin-section admin-section-v2 admin-rise rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-panel)] shadow-[var(--admin-shadow)] ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--admin-border)] px-5 py-4">
         <div className="flex min-w-0 items-stretch gap-3">
           <span className="admin-section-bar" aria-hidden="true" />
@@ -236,5 +236,5 @@ export function formatAdminMoney(value: number | null | undefined, currency = 'D
 }
 
 export function AdminPageShell({ children }: { children: ReactNode }) {
-  return <div className="space-y-6 animate-admin-fade">{children}</div>;
+  return <div className="admin-page-shell-v2 space-y-6 animate-admin-fade">{children}</div>;
 }

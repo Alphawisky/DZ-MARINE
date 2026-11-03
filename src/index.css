@@ -807,3 +807,53 @@ html[lang='ar'] .admin-shell h4 {
     display: none !important;
   }
 }
+
+
+/* DZ MARINE Control Center v2 — marine operations workspace */
+.admin-layout-v2 {
+  --admin-bg:#071722;--admin-bg-2:#0a202e;--admin-panel:#102a3a;--admin-panel-2:#153548;--admin-panel-3:#1a4054;
+  --admin-border:#24495c;--admin-border-strong:#326176;--admin-text:#edf7fa;--admin-muted:#a3bdc8;--admin-faint:#7595a3;
+  --admin-accent:#42c6c7;--admin-accent-strong:#15989e;--admin-accent-contrast:#052127;--admin-primary:#42c6c7;--admin-primary-contrast:#052127;
+  --admin-green:#4bd4a4;--admin-blue:#67b8f2;--admin-red:#ff8585;--admin-amber:#f4c66d;--admin-purple:#b9a0ff;
+  --admin-shadow:0 16px 42px -30px rgb(0 0 0 / .8);
+  background:radial-gradient(ellipse at 78% -12%,rgb(28 126 145 / .16),transparent 38%),var(--admin-bg);
+}
+.admin-layout-v2.light {
+  --admin-bg:#f1f6f8;--admin-bg-2:#eaf2f5;--admin-panel:#fff;--admin-panel-2:#f5f9fa;--admin-panel-3:#eaf3f6;
+  --admin-border:#d9e6eb;--admin-border-strong:#b8cfd8;--admin-text:#102c3b;--admin-muted:#58717d;--admin-faint:#8199a3;
+  --admin-accent:#087f8c;--admin-accent-strong:#066773;--admin-accent-contrast:#fff;--admin-primary:#087f8c;--admin-primary-contrast:#fff;
+  --admin-green:#07865f;--admin-blue:#246bb3;--admin-red:#c43e49;--admin-amber:#a96808;--admin-purple:#7352b5;
+  --admin-shadow:0 14px 36px -30px rgb(24 64 82 / .32);
+  background:radial-gradient(ellipse at 78% -12%,rgb(8 127 140 / .08),transparent 38%),var(--admin-bg);
+}
+.admin-layout-v2 .admin-sidebar-v2{background:linear-gradient(180deg,var(--admin-bg-2),var(--admin-bg));border-color:var(--admin-border);box-shadow:18px 0 48px -42px rgb(0 0 0 / .85)}
+.admin-layout-v2 .admin-sidebar-v2>div:first-child{min-height:76px;border-color:var(--admin-border)}
+.admin-layout-v2 .admin-sidebar-v2 nav{padding:22px 14px}
+.admin-layout-v2 .admin-sidebar-v2 nav a{min-height:46px;border:1px solid transparent;border-radius:13px;letter-spacing:-.01em}
+.admin-layout-v2 .admin-sidebar-v2 nav a:hover{border-color:var(--admin-border);background:var(--admin-panel)}
+.admin-layout-v2 .admin-sidebar-v2 nav a.admin-nav-glow{border-color:rgb(66 198 199 / .28);background:linear-gradient(100deg,rgb(66 198 199 / .15),rgb(66 198 199 / .045));box-shadow:inset 3px 0 0 var(--admin-accent),0 8px 22px -18px rgb(66 198 199 / .65)}
+.admin-layout-v2 .admin-sidebar-v2 nav a>span:first-child{width:34px;height:34px;border-radius:11px}
+.admin-layout-v2 .admin-topbar-v2{background:color-mix(in srgb,var(--admin-bg) 88%,transparent);border-color:var(--admin-border);box-shadow:0 10px 35px -30px rgb(0 0 0 / .7);backdrop-filter:blur(18px) saturate(1.3)}
+.admin-layout-v2 .admin-topbar-v2>div:first-child{min-height:70px}
+.admin-layout-v2 .admin-main-v2{background-color:var(--admin-bg);background-image:radial-gradient(ellipse at 10% 0%,rgb(66 198 199 / .055),transparent 35%),linear-gradient(90deg,transparent 49.8%,rgb(125 170 185 / .035) 50%,transparent 50.2%);background-size:auto,72px 72px}
+.admin-layout-v2.light .admin-main-v2{background-image:radial-gradient(ellipse at 10% 0%,rgb(8 127 140 / .06),transparent 35%),linear-gradient(90deg,transparent 49.8%,rgb(15 70 90 / .035) 50%,transparent 50.2%)}
+.admin-layout-v2 .admin-content-v2{padding-top:clamp(22px,3vw,38px);padding-bottom:48px}
+.admin-layout-v2 .admin-page-header-v2{border:1px solid var(--admin-border);border-radius:20px;background:linear-gradient(120deg,var(--admin-panel),color-mix(in srgb,var(--admin-panel) 88%,var(--admin-accent) 12%));padding:22px 24px;box-shadow:var(--admin-shadow)}
+.admin-layout-v2 .admin-page-header-v2 h1{letter-spacing:-.035em}
+.admin-layout-v2 .admin-stat-card-v2{min-height:142px;border-radius:18px;background:linear-gradient(145deg,var(--admin-panel),color-mix(in srgb,var(--admin-panel) 92%,var(--admin-accent) 8%));box-shadow:var(--admin-shadow)}
+.admin-layout-v2 .admin-section-v2{border-radius:18px;background:var(--admin-panel);box-shadow:var(--admin-shadow)}
+.admin-layout-v2 .admin-section-v2>div:first-child{min-height:66px;padding-inline:22px}
+.admin-layout-v2 .admin-page-shell-v2{gap:24px}
+.admin-layout-v2 .card{border-radius:18px}
+.admin-layout-v2 table{border-collapse:separate;border-spacing:0}
+.admin-layout-v2 table thead th{color:var(--admin-muted);font-size:11px;font-weight:800;letter-spacing:.045em;background:var(--admin-panel-2)}
+.admin-layout-v2 table tbody tr{transition:background-color .18s ease}
+.admin-layout-v2 table tbody tr:hover{background:color-mix(in srgb,var(--admin-accent) 6%,transparent)}
+.admin-layout-v2 input,.admin-layout-v2 select,.admin-layout-v2 textarea{border-radius:11px}
+.admin-layout-v2 button,.admin-layout-v2 a{-webkit-tap-highlight-color:transparent}
+.admin-layout-v2 :focus-visible{outline-color:var(--admin-accent)}
+.admin-layout-v2 .admin-icon-tile{border-radius:13px}
+.admin-layout-v2 .admin-section-bar{width:3px;background:linear-gradient(180deg,var(--admin-accent),transparent)}
+.admin-layout-v2 .admin-nav-glow{box-shadow:inset 3px 0 0 var(--admin-accent),0 8px 22px -18px rgb(66 198 199 / .65)}
+@media(max-width:1023px){.admin-layout-v2 .admin-sidebar-v2{box-shadow:22px 0 70px -28px rgb(0 0 0 / .72)}.admin-layout-v2 .admin-page-header-v2{padding:18px}.admin-layout-v2 .admin-content-v2{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){.admin-layout-v2 .admin-sidebar-v2 nav a,.admin-layout-v2 .admin-stat-card-v2,.admin-layout-v2 .admin-section-v2{transition:none!important}}

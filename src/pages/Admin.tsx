@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
-  Database,
   Download,
   Eye,
   EyeOff,

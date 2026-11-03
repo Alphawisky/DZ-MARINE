@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
-  Database,
   Download,
   Eye,
   EyeOff,
@@ -276,13 +275,26 @@ export default function Admin() {
   }, [loadSummary]);
 
   const loadOverview = useCallback(async () => {
-    const [, logsRes] = await Promise.all([
-      loadSummary(),
+    const [summaryResult, analyticsResult, logsRes] = await Promise.all([
+      supabase.rpc('admin_dashboard_summary'),
+      supabase.rpc('admin_analytics_summary', { p_days: 30 }),
       supabase.from('activity_logs').select('*, profiles(full_name)').order('created_at', { ascending: false }).limit(24),
     ]);
+    fail(summaryResult.error);
+    fail(analyticsResult.error);
     fail(logsRes.error);
+    if (summaryResult.data) {
+      const next = summaryResult.data as AdminDashboardSummary;
+      summaryRef.current = next;
+      setSummary(next);
+    }
+    if (analyticsResult.data) {
+      const next = analyticsResult.data as AdminAnalytics;
+      analyticsRef.current = next;
+      setAnalytics(next);
+    }
     setLogs((logsRes.data ?? []) as ActivityLog[]);
-  }, [loadSummary]);
+  }, []);
 
   const loadListings = useCallback(async () => {
     void expirePromotions();
@@ -1427,8 +1439,35 @@ export default function Admin() {
 
   function renderOverview() {
     const data = summary;
+    const welcomeName = profile?.full_name || (lang === 'ar' ? 'مدير المنصة' : 'Platform Admin');
+    const quickActions = [
+      { label: t('admin.reviewListings'), icon: Ship, target: 'listings' as AdminTab, tone: 'blue' },
+      { label: t('admin.manageReports'), icon: Flag, target: 'reports' as AdminTab, tone: 'red' },
+      { label: t('admin.managePayments'), icon: CreditCard, target: 'payments' as AdminTab, tone: 'amber' },
+      { label: t('admin.manageUsers'), icon: Users, target: 'users' as AdminTab, tone: 'blue' },
+      { label: t('admin.viewStats'), icon: TrendingUp, target: 'stats' as AdminTab, tone: 'green' },
+      { label: t('admin.settings'), icon: Lock, target: 'settings' as AdminTab, tone: 'slate' },
+    ].filter((item) => allowedTabs.includes(item.target));
+
     return (
-      <div className="space-y-6">
+      <div className="admin-overview-reference space-y-4">
+        <section className="admin-welcome-banner relative isolate flex min-h-[116px] items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--admin-border)] px-5 py-4 shadow-[var(--admin-shadow)]">
+          <div className="relative z-10 min-w-0 max-w-[78%]">
+            <p className="text-lg font-extrabold text-white sm:text-xl">
+              {lang === 'ar' ? <>مرحباً بك، {welcomeName} 👋</> : lang === 'fr' ? <>Bienvenue, {welcomeName} 👋</> : <>Welcome, {welcomeName} 👋</>}
+            </p>
+            <p className="mt-1 text-xs font-medium text-white/80 sm:text-sm">
+              {lang === 'ar' ? 'مركز إدارة منصة DZ MARINE' : lang === 'fr' ? 'Centre de gestion DZ MARINE' : 'DZ MARINE platform control center'}
+            </p>
+            <span className="mt-2 inline-flex rounded-full bg-amber-300 px-3 py-1 text-[10px] font-extrabold text-slate-900">
+              {lang === 'ar' ? 'مالك المنصة' : lang === 'fr' ? 'Propriétaire' : 'Platform owner'}
+            </span>
+          </div>
+          <div className="relative z-10 hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/10 text-white sm:flex">
+            <Ship className="h-9 w-9" />
+          </div>
+        </section>
+
         <AdminPageHeader
           title={t('admin.overview')}
           subtitle={t('admin.tab.overviewDesc')}
@@ -1436,133 +1475,76 @@ export default function Admin() {
           onRefresh={() => void ensureTab('overview', true)}
           refreshing={isTabLoading}
           actions={(
-            <Link to="/" className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] px-3.5 text-xs font-bold text-[var(--admin-muted)] transition hover:text-[var(--admin-text)]">
+            <Link to="/" className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] px-3 text-[11px] font-bold text-[var(--admin-muted)] transition hover:text-[var(--admin-text)]">
               <ArrowUpRight className="h-3.5 w-3.5" /> {t('admin.viewPlatform')}
             </Link>
           )}
         />
 
         {showSkeleton || !data ? (
-          <AdminSkeleton cards={6} rows={4} />
+          <AdminSkeleton cards={4} rows={3} />
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+            <div className="admin-overview-stats grid grid-cols-2 gap-3">
               <AdminStatCard label={t('admin.users')} value={data.users} hint={`${data.verified_users} ${t('admin.verified')}`} icon={Users} tone="blue" onClick={() => goToTab('users')} />
-              <AdminStatCard label={t('admin.totalListings')} value={data.listings_total} hint={`${data.approved} ${t('status.approved')}`} icon={Ship} tone="green" onClick={() => goToTab('listings')} />
-              <AdminStatCard label={t('status.pending')} value={data.pending} hint={t('admin.pendingListingsHint')} icon={Clock} tone="amber" onClick={() => goToTab('listings')} />
+              <AdminStatCard label={t('admin.totalListings')} value={data.listings_total} hint={`${data.approved} ${t('status.approved')}`} icon={Ship} tone="blue" onClick={() => goToTab('listings')} />
               <AdminStatCard label={t('admin.stores')} value={data.stores} hint={`${data.verified_stores} ${t('admin.verified')}`} icon={StoreIcon} tone="purple" onClick={() => goToTab('stores')} />
-              <AdminStatCard label={t('admin.reports')} value={data.reports} hint={t('admin.openReportsHint')} icon={Flag} tone="red" onClick={() => goToTab('reports')} />
-              <AdminStatCard label={t('admin.paidRevenue')} value={formatAdminMoney(data.paid_revenue)} hint={`${data.pending_payments} ${t('payment.pending')}`} icon={Wallet} tone="gold" onClick={() => goToTab('payments')} />
+              <AdminStatCard label={t('admin.paidRevenue')} value={formatAdminMoney(data.paid_revenue)} hint={`${data.pending_payments} ${t('payment.pending')}`} icon={Wallet} tone="amber" onClick={() => goToTab('payments')} />
             </div>
 
-            <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-              <AdminSection title={t('admin.needsAttention')} subtitle={t('admin.needsAttentionHint')} bodyClassName="p-4">
-                <div className="space-y-2.5">
-                  {[
-                    { label: t('admin.pendingListings'), value: data.pending, icon: Clock, tone: 'amber' as AdminTone, target: 'listings' as AdminTab },
-                    { label: t('admin.openReports'), value: data.reports, icon: Flag, tone: 'red' as AdminTone, target: 'reports' as AdminTab },
-                    { label: t('admin.pendingPayments'), value: data.pending_payments, icon: CreditCard, tone: 'blue' as AdminTone, target: 'payments' as AdminTab },
-                    { label: t('admin.pendingPromotions'), value: data.pending_promotions, icon: TrendingUp, tone: 'purple' as AdminTone, target: 'payments' as AdminTab },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <div key={item.label} className="flex items-center gap-3 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] p-3.5">
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
-                          item.tone === 'amber' ? 'bg-amber-500/10 text-amber-500 ring-amber-500/20' :
-                          item.tone === 'red' ? 'bg-red-500/10 text-red-500 ring-red-500/20' :
-                          item.tone === 'blue' ? 'bg-sky-500/10 text-sky-500 ring-sky-500/20' :
-                          'bg-violet-500/10 text-violet-500 ring-violet-500/20'
-                        }`}>
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold text-[var(--admin-text)]">{item.label}</p>
-                          <p className="mt-0.5 text-[10px] text-[var(--admin-muted)]">{item.value > 0 ? t('admin.waitingForAction') : t('admin.allClear')}</p>
-                        </div>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${item.value > 0 ? 'bg-[var(--admin-accent)]/15 text-[var(--admin-accent)]' : 'bg-emerald-500/10 text-emerald-500'}`}>
-                          {item.value}
-                        </span>
-                        <button type="button" onClick={() => goToTab(item.target)} className="rounded-lg border border-[var(--admin-border)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--admin-muted)] transition hover:border-[var(--admin-border-strong)] hover:text-[var(--admin-text)]">
-                          {t('admin.open')}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </AdminSection>
+            <AdminSection
+              title={t('admin.analyticsGrowth')}
+              subtitle={t('admin.analyticsGrowthHint')}
+              bodyClassName="p-3 sm:p-4"
+              actions={(
+                <button type="button" onClick={() => goToTab('stats')} className="text-[10px] font-extrabold text-[var(--admin-accent)] hover:underline">
+                  {t('admin.viewStats')}
+                </button>
+              )}
+            >
+              {analytics ? renderGrowthChart(analytics) : <p className="py-8 text-center text-xs text-[var(--admin-muted)]">{t('admin.noData')}</p>}
+            </AdminSection>
 
-              <AdminSection title={t('admin.quickActions')} subtitle={t('admin.quickActionsHint')} bodyClassName="p-4">
-                <div className="grid grid-cols-2 gap-2.5">
-                  {[
-                    { label: t('admin.reviewListings'), icon: Ship, target: 'listings' as AdminTab, tone: 'green' as AdminTone },
-                    { label: t('admin.manageReports'), icon: Flag, target: 'reports' as AdminTab, tone: 'red' as AdminTone },
-                    { label: t('admin.managePayments'), icon: CreditCard, target: 'payments' as AdminTab, tone: 'blue' as AdminTone },
-                    { label: t('admin.manageUsers'), icon: Users, target: 'users' as AdminTab, tone: 'purple' as AdminTone },
-                    { label: t('admin.viewStats'), icon: TrendingUp, target: 'stats' as AdminTab, tone: 'gold' as AdminTone },
-                    { label: t('admin.settings'), icon: Lock, target: 'settings' as AdminTab, tone: 'slate' as AdminTone },
-                  ].filter((item) => allowedTabs.includes(item.target)).map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => goToTab(item.target)}
-                        className="group flex items-center gap-2.5 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] p-3 text-start transition hover:-translate-y-0.5 hover:border-[var(--admin-border-strong)]"
-                      >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--admin-panel-3)] text-[var(--admin-accent)]">
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <span className="text-[11px] font-bold text-[var(--admin-text)]">{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[11px] font-bold text-[var(--admin-text)]">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]" />
-                      {t('admin.systemHealth')}
-                    </span>
-                    <AdminBadge tone="green">{t('admin.online')}</AdminBadge>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] text-[var(--admin-muted)]">
-                    <span className="flex items-center gap-1.5"><Database className="h-3 w-3" /> {t('admin.database')}</span>
-                    <span className="flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> {t('admin.protected')}</span>
-                    <span className="flex items-center gap-1.5"><Activity className="h-3 w-3" /> {t('admin.metricsReady')}</span>
-                    <span className="flex items-center gap-1.5"><Users className="h-3 w-3" /> {data.admins} {t('admin.adminBadge')}</span>
-                  </div>
-                </div>
-              </AdminSection>
-            </div>
-
-            <div className="grid gap-6 xl:grid-cols-2">
-              <AdminSection title={t('admin.statusDistribution')} subtitle={t('admin.statusDistributionHint')}>
-                {renderStatusDonut(data)}
-              </AdminSection>
-              <AdminSection title={t('admin.topCategories')} subtitle={t('admin.topCategoriesHint')}>
-                {renderCategoryBars(data)}
-              </AdminSection>
-            </div>
+            <AdminSection title={t('admin.quickActions')} subtitle={t('admin.quickActionsHint')} bodyClassName="p-3 sm:p-4">
+              <div className="grid grid-cols-3 gap-2">
+                {quickActions.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.target}
+                      type="button"
+                      onClick={() => goToTab(item.target)}
+                      className="admin-quick-action group flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-panel-2)] p-2 text-center transition hover:-translate-y-0.5 hover:border-[var(--admin-accent)]"
+                    >
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-xl admin-quick-icon-${item.tone}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="text-[10px] font-extrabold leading-4 text-[var(--admin-text)]">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </AdminSection>
 
             <AdminSection title={t('admin.recentActivity')} subtitle={t('admin.recentActivityHint')} bodyClassName="p-0">
               {logs.length === 0 ? (
-                <div className="p-5">
+                <div className="p-4">
                   <AdminEmptyState icon={Inbox} title={t('admin.noActivity')} description={t('admin.noActivityHint')} />
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--admin-border)]">
-                  {logs.slice(0, 10).map((log) => (
-                    <div key={log.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                  {logs.slice(0, 6).map((log) => (
+                    <div key={log.id} className="flex items-center gap-2.5 px-3 py-3 sm:px-4">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--admin-panel-2)] text-[var(--admin-accent)]">
-                        <Activity className="h-3.5 w-3.5" />
+                        <Activity className="h-4 w-4" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[var(--admin-text)]">
+                        <p className="truncate text-[11px] font-bold text-[var(--admin-text)]">
                           <span className="font-mono text-[10px] text-[var(--admin-muted)]">{log.action}</span>
-                          <span className="mx-1.5 text-[var(--admin-faint)]">·</span>
+                          <span className="mx-1 text-[var(--admin-faint)]">·</span>
                           {log.entity}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-[var(--admin-muted)]">
+                        <p className="mt-0.5 truncate text-[9px] text-[var(--admin-muted)]">
                           {log.profiles?.full_name ?? '—'} — {formatAdminDate(log.created_at, lang, true)}
                         </p>
                       </div>
@@ -1570,6 +1552,11 @@ export default function Admin() {
                   ))}
                 </div>
               )}
+              <div className="border-t border-[var(--admin-border)] p-3">
+                <button type="button" onClick={() => goToTab('audit')} className="inline-flex items-center gap-2 rounded-lg bg-[var(--admin-primary)] px-3 py-2 text-[10px] font-extrabold text-[var(--admin-primary-contrast)] transition hover:opacity-90">
+                  <History className="h-3.5 w-3.5" /> {t('admin.audit')}
+                </button>
+              </div>
             </AdminSection>
           </>
         )}

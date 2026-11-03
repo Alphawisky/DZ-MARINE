@@ -1029,3 +1029,81 @@ html[lang='ar'] .admin-shell h4 {
     box-shadow: 18px 0 56px -28px rgb(20 43 58 / .34);
   }
 }
+
+
+/* Reference dashboard composition: compact marine workspace */
+.admin-layout-v2 .admin-welcome-banner {
+  background:
+    linear-gradient(90deg, rgb(3 26 45 / .92) 0%, rgb(3 42 67 / .72) 54%, rgb(3 42 67 / .18) 100%),
+    url('/images/cta-marine.jpg') center 48% / cover,
+    linear-gradient(120deg, #073451, #087f8c);
+  border-color: rgb(8 127 140 / .28);
+}
+.admin-layout-v2.light .admin-welcome-banner {
+  background:
+    linear-gradient(90deg, rgb(4 45 76 / .88) 0%, rgb(4 60 88 / .68) 56%, rgb(4 60 88 / .18) 100%),
+    url('/images/cta-marine.jpg') center 48% / cover,
+    linear-gradient(120deg, #07517a, #087f8c);
+}
+.admin-layout-v2 .admin-overview-reference { max-width: 100%; }
+.admin-layout-v2 .admin-overview-reference .admin-page-header-v2 {
+  padding: 12px 14px;
+  border-radius: 15px;
+}
+.admin-layout-v2 .admin-overview-reference .admin-stat-card-v2 {
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 15px;
+}
+.admin-layout-v2 .admin-overview-reference .admin-stat-card-v2 > div { align-items: center; }
+.admin-layout-v2 .admin-overview-reference .admin-stat-card-v2 p:first-child {
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.admin-layout-v2 .admin-overview-reference .admin-stat-card-v2 p:nth-child(2) {
+  margin-top: 5px;
+  font-size: 24px;
+}
+.admin-layout-v2 .admin-overview-reference .admin-stat-icon {
+  width: 38px;
+  height: 38px;
+}
+.admin-layout-v2 .admin-overview-reference .admin-section-v2 { border-radius: 16px; }
+.admin-layout-v2 .admin-overview-reference .admin-section-v2 > div:first-child {
+  min-height: 48px;
+  padding: 10px 14px;
+}
+.admin-layout-v2 .admin-overview-reference .admin-section-v2 > div:last-child { min-width: 0; }
+.admin-layout-v2 .admin-quick-action { min-width: 0; }
+.admin-layout-v2 .admin-quick-icon-blue { color: #2196e6; background: rgb(33 150 230 / .12); }
+.admin-layout-v2 .admin-quick-icon-red { color: #ef5360; background: rgb(239 83 96 / .12); }
+.admin-layout-v2 .admin-quick-icon-amber { color: #d99b18; background: rgb(217 155 24 / .13); }
+.admin-layout-v2 .admin-quick-icon-green { color: #0ab981; background: rgb(10 185 129 / .12); }
+.admin-layout-v2 .admin-quick-icon-purple { color: #9859df; background: rgb(152 89 223 / .12); }
+.admin-layout-v2 .admin-quick-icon-slate { color: var(--admin-muted); background: var(--admin-panel-3); }
+.admin-layout-v2 .admin-overview-reference svg[role="img"] { max-height: 180px; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .admin-layout-v2 > .admin-sidebar-v2 {
+    position: relative !important;
+    inset: auto !important;
+    width: clamp(184px, 28vw, 250px) !important;
+    min-width: 184px;
+    flex: 0 0 clamp(184px, 28vw, 250px);
+    transform: none !important;
+    z-index: 20;
+  }
+  .admin-layout-v2 > .fixed.inset-0.z-40 { display: none !important; }
+  .admin-layout-v2 .admin-sidebar-v2 nav { padding-inline: 10px; }
+  .admin-layout-v2 .admin-sidebar-v2 nav a { gap: 8px; padding-inline: 9px; font-size: 11px; }
+  .admin-layout-v2 .admin-sidebar-v2 nav a > span:first-child { width: 28px; height: 28px; }
+  .admin-layout-v2 .admin-sidebar-v2 > div:first-child { padding-inline: 10px; gap: 7px; }
+  .admin-layout-v2 .admin-sidebar-v2 > div:last-child { padding: 8px; }
+  .admin-layout-v2 .admin-sidebar-v2 > div:last-child a { font-size: 10px; }
+  .admin-layout-v2 .admin-main-v2 { min-width: 0; flex: 1 1 auto; }
+  .admin-layout-v2 .admin-content-v2 { padding-inline: 10px; }
+}
+@media (max-width: 639px) {
+  .admin-layout-v2 .admin-overview-reference .admin-stat-card-v2 { min-height: 88px; padding: 10px; }
+  .admin-layout-v2 .admin-overview-reference .admin-quick-action { min-height: 76px; }
+}

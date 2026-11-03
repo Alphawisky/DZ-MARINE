@@ -228,6 +228,8 @@ export default function AdminLayout() {
       )}
 
       <aside
+        id="admin-mobile-sidebar"
+        data-mobile-open={mobileOpen ? 'true' : 'false'}
         className={`admin-sidebar-v2 fixed inset-y-0 z-50 flex w-[280px] shrink-0 flex-col border-[var(--admin-border)] bg-[var(--admin-bg-2)] transition-[width,transform] duration-300 ltr:left-0 ltr:border-r rtl:right-0 rtl:border-l lg:static ${sidebarWidth} ${
           mobileOpen ? 'translate-x-0' : 'max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
@@ -381,8 +383,10 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-xl p-2.5 text-[var(--admin-muted)] transition hover:bg-[var(--admin-panel-2)] hover:text-[var(--admin-text)] lg:hidden"
+              className="admin-mobile-menu-trigger rounded-xl p-2.5 text-[var(--admin-muted)] transition hover:bg-[var(--admin-panel-2)] hover:text-[var(--admin-text)] lg:hidden"
               aria-label={t('admin.openMenu')}
+              aria-controls="admin-mobile-sidebar"
+              aria-expanded={mobileOpen}
             >
               <Menu className="h-5 w-5" />
             </button>

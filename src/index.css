@@ -857,3 +857,175 @@ html[lang='ar'] .admin-shell h4 {
 .admin-layout-v2 .admin-nav-glow{box-shadow:inset 3px 0 0 var(--admin-accent),0 8px 22px -18px rgb(66 198 199 / .65)}
 @media(max-width:1023px){.admin-layout-v2 .admin-sidebar-v2{box-shadow:22px 0 70px -28px rgb(0 0 0 / .72)}.admin-layout-v2 .admin-page-header-v2{padding:18px}.admin-layout-v2 .admin-content-v2{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){.admin-layout-v2 .admin-sidebar-v2 nav a,.admin-layout-v2 .admin-stat-card-v2,.admin-layout-v2 .admin-section-v2{transition:none!important}}
+
+
+/* ---------- Light theme consistency & accessibility pass ---------- */
+.admin-layout-v2.light { color-scheme: light; }
+.admin-layout-v2.light .admin-sidebar-v2 { box-shadow: 12px 0 34px -30px rgb(16 44 59 / .24); }
+.admin-layout-v2.light .admin-topbar-v2 { box-shadow: 0 8px 24px -24px rgb(16 44 59 / .28); }
+.admin-layout-v2.light .admin-sidebar-v2 nav a.admin-nav-glow {
+  border-color: rgb(8 127 140 / .24);
+  background: linear-gradient(100deg, rgb(8 127 140 / .12), rgb(8 127 140 / .035));
+  box-shadow: inset 3px 0 0 var(--admin-accent), 0 8px 22px -20px rgb(8 127 140 / .32);
+}
+.admin-layout-v2.light .admin-main-v2 { color: var(--admin-text); }
+.admin-layout-v2.light input,
+.admin-layout-v2.light select,
+.admin-layout-v2.light textarea {
+  color: var(--admin-text);
+  background-color: var(--admin-panel-2);
+  border-color: var(--admin-border);
+}
+.admin-layout-v2.light input::placeholder,
+.admin-layout-v2.light textarea::placeholder { color: var(--admin-faint); opacity: 1; }
+.admin-layout-v2.light select option { color: var(--admin-text); background: var(--admin-panel); }
+.admin-layout-v2.light table thead th { color: var(--admin-muted); background: var(--admin-panel-2); }
+.admin-layout-v2.light table tbody tr:hover { background: rgb(8 127 140 / .045); }
+.admin-layout-v2.light .admin-page-header-v2,
+.admin-layout-v2.light .admin-stat-card-v2,
+.admin-layout-v2.light .admin-section-v2 { border-color: var(--admin-border); }
+.admin-layout-v2.light .admin-stat-card-v2,
+.admin-layout-v2.light .admin-section-v2 { box-shadow: 0 10px 28px -26px rgb(16 44 59 / .38); }
+.admin-layout-v2.light .admin-switch { background-color: var(--admin-border-strong); }
+.admin-layout-v2.light .admin-switch[data-checked="true"] { background-color: var(--admin-accent); }
+.admin-layout-v2.light :focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+.admin-layout-v2.light ::selection { color: #fff; background: var(--admin-accent); }
+
+
+/* ---------- DZ MARINE Light Mode — visual redesign v3 ---------- */
+.admin-layout-v2.light {
+  --admin-bg: #f4f7fb;
+  --admin-bg-2: #ffffff;
+  --admin-panel: #ffffff;
+  --admin-panel-2: #f8fafc;
+  --admin-panel-3: #edf5f7;
+  --admin-border: #e1e8ef;
+  --admin-border-strong: #c7d5df;
+  --admin-text: #142b3a;
+  --admin-muted: #536b7a;
+  --admin-faint: #8295a2;
+  --admin-accent: #087f8c;
+  --admin-accent-strong: #066773;
+  --admin-accent-contrast: #ffffff;
+  --admin-primary: #087f8c;
+  --admin-primary-contrast: #ffffff;
+  --admin-shadow: 0 12px 32px -26px rgb(20 43 58 / .30);
+  background: var(--admin-bg);
+}
+.admin-layout-v2.light .admin-sidebar-v2 {
+  background: #fff;
+  border-color: #e1e8ef;
+  box-shadow: 14px 0 40px -34px rgb(20 43 58 / .32);
+}
+.admin-layout-v2.light .admin-sidebar-v2 > div:first-child {
+  background: #fff;
+  border-color: #e8eef2;
+}
+.admin-layout-v2.light .admin-sidebar-v2 nav {
+  background: #fff;
+}
+.admin-layout-v2.light .admin-sidebar-v2 nav a {
+  color: #536b7a;
+  border-radius: 12px;
+  min-height: 48px;
+}
+.admin-layout-v2.light .admin-sidebar-v2 nav a:hover {
+  color: #142b3a;
+  background: #f4f8fa;
+  border-color: #e5edf1;
+}
+.admin-layout-v2.light .admin-sidebar-v2 nav a.admin-nav-glow {
+  color: #066773;
+  background: #eaf5f6;
+  border: 1px solid #cce5e7;
+  box-shadow: inset 3px 0 0 #087f8c;
+}
+.admin-layout-v2.light .admin-topbar-v2 {
+  background: rgb(255 255 255 / .96);
+  border-color: #e1e8ef;
+  box-shadow: 0 6px 22px -20px rgb(20 43 58 / .38);
+  backdrop-filter: blur(14px);
+}
+.admin-layout-v2.light .admin-main-v2 {
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(ellipse at 8% 0%, rgb(8 127 140 / .055), transparent 34%),
+    linear-gradient(90deg, transparent 49.8%, rgb(20 43 58 / .018) 50%, transparent 50.2%);
+}
+.admin-layout-v2.light .admin-page-header-v2 {
+  background: #fff;
+  border: 1px solid #e1e8ef;
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -30px rgb(20 43 58 / .34);
+}
+.admin-layout-v2.light .admin-stat-card-v2 {
+  background: #fff;
+  border: 1px solid #e1e8ef;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px -27px rgb(20 43 58 / .42);
+}
+.admin-layout-v2.light .admin-stat-card-v2:hover {
+  border-color: #b8d8dc;
+  box-shadow: 0 18px 34px -26px rgb(8 127 140 / .20);
+}
+.admin-layout-v2.light .admin-section-v2 {
+  background: #fff;
+  border: 1px solid #e1e8ef;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px -27px rgb(20 43 58 / .38);
+}
+.admin-layout-v2.light .admin-section-v2 > div:first-child {
+  border-color: #e8eef2;
+  background: #fff;
+}
+.admin-layout-v2.light .admin-icon-tile {
+  box-shadow: inset 0 0 0 1px rgb(20 43 58 / .035);
+}
+.admin-layout-v2.light .admin-section-bar {
+  border-radius: 999px;
+}
+.admin-layout-v2.light .admin-content-v2 {
+  color: #142b3a;
+}
+.admin-layout-v2.light input,
+.admin-layout-v2.light select,
+.admin-layout-v2.light textarea {
+  background: #fff;
+  border-color: #dce6ec;
+  color: #142b3a;
+  box-shadow: 0 1px 2px rgb(20 43 58 / .025);
+}
+.admin-layout-v2.light input:focus,
+.admin-layout-v2.light select:focus,
+.admin-layout-v2.light textarea:focus {
+  border-color: #78b9bf;
+  box-shadow: 0 0 0 3px rgb(8 127 140 / .10);
+}
+.admin-layout-v2.light table thead th {
+  background: #f7fafb;
+  color: #536b7a;
+  border-color: #e8eef2;
+}
+.admin-layout-v2.light table tbody td {
+  border-color: #edf1f4;
+}
+.admin-layout-v2.light table tbody tr:hover {
+  background: #f3f9fa;
+}
+.admin-layout-v2.light .admin-scroll {
+  scrollbar-color: #c8d9e0 transparent;
+}
+.admin-layout-v2.light .admin-switch {
+  background: #c7d5df;
+}
+.admin-layout-v2.light .admin-switch[data-checked="true"] {
+  background: #087f8c;
+}
+.admin-layout-v2.light .admin-skeleton {
+  background: linear-gradient(90deg, #edf2f5 25%, #f8fafb 50%, #edf2f5 75%);
+}
+@media (max-width: 1023px) {
+  .admin-layout-v2.light .admin-sidebar-v2 {
+    box-shadow: 18px 0 56px -28px rgb(20 43 58 / .34);
+  }
+}

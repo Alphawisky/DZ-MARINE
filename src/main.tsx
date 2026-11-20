@@ -5,6 +5,11 @@ import App from './App';
 import './index.css';
 import { UiProvider } from '@/lib/i18n';
 import { AuthProvider } from '@/lib/auth';
+import { initErrorReporting } from '@/lib/errorReporting';
+
+// Reports uncaught errors to Sentry when VITE_SENTRY_DSN is configured;
+// no-op otherwise (see src/lib/errorReporting.ts).
+initErrorReporting();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

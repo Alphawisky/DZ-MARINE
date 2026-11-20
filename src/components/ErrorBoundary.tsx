@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import ErrorFallback from '@/components/ErrorFallback';
+import { reportError } from '@/lib/errorReporting';
 
 type Props = { children: ReactNode };
 type State = { error: Error | null };
@@ -17,6 +18,9 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[DZ Marine] render error', error, info.componentStack);
+    // Production reporting (Sentry) when VITE_SENTRY_DSN is configured;
+    // no-op otherwise. Reporting never throws.
+    reportError(error, { componentStack: info.componentStack });
     try {
       localStorage.setItem(
         'dzmarine:last-error',

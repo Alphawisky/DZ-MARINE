@@ -131,4 +131,19 @@ describe('security migration contract', () => {
     expect(sql).toContain("caller.permissions && ARRAY['manage_users', 'manage_subscriptions']::text[]");
     expect(sql).toContain('REVOKE ALL ON FUNCTION public.admin_list_profiles() FROM PUBLIC, anon');
   });
+
+  it('enforces server-side size and MIME limits on the public storage buckets', () => {
+    const sql = migration('20261120120000_harden_public_storage_buckets.sql');
+    for (const bucket of ['listings', 'stores', 'avatars']) {
+      expect(sql).toContain(`'${bucket}'`);
+    }
+    expect(sql).toContain('file_size_limit = EXCLUDED.file_size_limit');
+    expect(sql).toContain('5242880');
+    expect(sql).toContain('allowed_mime_types = EXCLUDED.allowed_mime_types');
+    expect(sql).toContain("'image/jpeg'");
+    expect(sql).toContain("'image/png'");
+    expect(sql).toContain("'image/webp'");
+    expect(sql).toContain("'image/avif'");
+    expect(sql).not.toContain("'image/svg+xml'");
+  });
 });

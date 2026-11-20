@@ -9,7 +9,11 @@ export function adminRowsToCsv(rows: Record<string, unknown>[]): string {
   const headers = Object.keys(rows[0]);
   const escape = (value: unknown) => {
     const text = value === null || value === undefined ? '' : String(value);
-    return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    // Neutralize spreadsheet formula injection: a cell starting with =, +, -
+    // or @ (optionally after a tab/CR) is executed as a formula when the CSV
+    // is opened in Excel/Sheets. A leading single quote forces text.
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return /[",\n;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   return [
     headers.join(','),

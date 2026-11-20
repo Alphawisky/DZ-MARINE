@@ -32,7 +32,7 @@ function readDotEnv() {
 const env = readDotEnv();
 const supabaseUrl = (process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY || '';
-const siteUrl = (process.env.SITE_URL || env.VITE_SITE_URL || 'https://dzmarine.dz').replace(/\/+$/, '');
+const siteUrl = (process.env.SITE_URL || env.VITE_SITE_URL || 'https://dz-marine-project-alphawisky1990-3260s-projects.vercel.app').replace(/\/+$/, '');
 
 if (!supabaseUrl || !anonKey) {
   console.error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in .env');

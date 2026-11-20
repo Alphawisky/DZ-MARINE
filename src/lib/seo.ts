@@ -3,12 +3,12 @@ import { useEffect } from 'react';
 const env = import.meta.env as Record<string, string | undefined>;
 
 /**
- * Canonical site origin. Set VITE_SITE_URL in .env once the production
- * domain is known; until then the current origin is used at runtime.
+ * Canonical site origin. Set VITE_SITE_URL in .env to the production
+ * origin (the Vercel deployment URL); until then the current origin is used at runtime.
  */
 export const SITE_URL = (
   env.VITE_SITE_URL ||
-  (typeof window !== 'undefined' ? window.location.origin : 'https://dzmarine.dz')
+  (typeof window !== 'undefined' ? window.location.origin : 'https://dz-marine-project-alphawisky1990-3260s-projects.vercel.app')
 ).replace(/\/+$/, '');
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;

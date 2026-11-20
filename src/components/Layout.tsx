@@ -607,8 +607,8 @@ export default function Layout() {
                     <span className="block text-sm font-bold text-white">1054</span>
                   </span>
                 </a>
-                <a href="mailto:admin@dzmarine.dz" className="pub-footer-link">
-                  <Mail className="h-4 w-4 text-aqua-300" /> admin@dzmarine.dz
+                <a href="mailto:Alphawisky1990@gmail.com" className="pub-footer-link">
+                  <Mail className="h-4 w-4 text-aqua-300" /> Alphawisky1990@gmail.com
                 </a>
                 <Link to="/privacy" className="pub-footer-link">
                   <ShieldCheck className="h-4 w-4 text-aqua-300" /> {t('footer.privacy')}

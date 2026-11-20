@@ -12,5 +12,5 @@ Disallow: /auth/
 Disallow: /login
 Disallow: /signup
 
-# Update this host once the production domain is connected.
-Sitemap: https://dzmarine.dz/sitemap.xml
+# Production host is the Vercel deployment; there is no custom domain.
+Sitemap: https://dz-marine-project-alphawisky1990-3260s-projects.vercel.app/sitemap.xml

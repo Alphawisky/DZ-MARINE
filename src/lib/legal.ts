@@ -66,7 +66,7 @@ export const privacyContent: Record<Lang, LegalDoc> = {
         heading: 'حقوقك',
         body: [
           'لديك الحق في الوصول إلى بياناتك وتصحيحها وحذفها وتقييد معالجتها والاعتراض عليها، وفقاً للقانون المعمول به.',
-          'يمكنك ممارسة هذه الحقوق بمراسلتنا على admin@dzmarine.dz. قد نطلب معلومات إضافية للتحقق من هويتك قبل تنفيذ الطلب.',
+          'يمكنك ممارسة هذه الحقوق بمراسلتنا على Alphawisky1990@gmail.com. قد نطلب معلومات إضافية للتحقق من هويتك قبل تنفيذ الطلب.',
         ],
       },
       {
@@ -86,7 +86,7 @@ export const privacyContent: Record<Lang, LegalDoc> = {
     ],
     contactTitle: 'للاستفسار أو ممارسة حقوقك',
     contactBody:
-      'راسلنا على admin@dzmarine.dz وسنرد خلال مدة معقولة. يمكنك أيضاً تقديم شكوى إلى السلطة الوطنية لحماية المعطيات الشخصية في الجزائر.',
+      'راسلنا على Alphawisky1990@gmail.com وسنرد خلال مدة معقولة. يمكنك أيضاً تقديم شكوى إلى السلطة الوطنية لحماية المعطيات الشخصية في الجزائر.',
   },
   fr: {
     title: 'Politique de confidentialité',
@@ -135,7 +135,7 @@ export const privacyContent: Record<Lang, LegalDoc> = {
         heading: 'Vos droits',
         body: [
           "Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition, conformément à la loi applicable.",
-          'Pour exercer ces droits, écrivez-nous à admin@dzmarine.dz. Une vérification d’identité peut être demandée avant le traitement de la demande.',
+          'Pour exercer ces droits, écrivez-nous à Alphawisky1990@gmail.com. Une vérification d’identité peut être demandée avant le traitement de la demande.',
         ],
       },
       {
@@ -155,7 +155,7 @@ export const privacyContent: Record<Lang, LegalDoc> = {
     ],
     contactTitle: 'Questions ou exercice de vos droits',
     contactBody:
-      "Écrivez-nous à admin@dzmarine.dz ; nous répondrons dans un délai raisonnable. Vous pouvez également saisir l'Autorité nationale de protection des données personnelles en Algérie.",
+      "Écrivez-nous à Alphawisky1990@gmail.com ; nous répondrons dans un délai raisonnable. Vous pouvez également saisir l'Autorité nationale de protection des données personnelles en Algérie.",
   },
   en: {
     title: 'Privacy Policy',
@@ -204,7 +204,7 @@ export const privacyContent: Record<Lang, LegalDoc> = {
         heading: 'Your rights',
         body: [
           'You have the right to access, correct, delete, restrict, and object to the processing of your data under applicable law.',
-          'To exercise these rights, email admin@dzmarine.dz. We may ask for additional information to verify your identity before acting on a request.',
+          'To exercise these rights, email Alphawisky1990@gmail.com. We may ask for additional information to verify your identity before acting on a request.',
         ],
       },
       {
@@ -224,7 +224,7 @@ export const privacyContent: Record<Lang, LegalDoc> = {
     ],
     contactTitle: 'Questions or exercising your rights',
     contactBody:
-      'Email us at admin@dzmarine.dz and we will respond within a reasonable period. You may also lodge a complaint with the Algerian National Authority for the Protection of Personal Data.',
+      'Email us at Alphawisky1990@gmail.com and we will respond within a reasonable period. You may also lodge a complaint with the Algerian National Authority for the Protection of Personal Data.',
   },
 };
 
@@ -297,7 +297,7 @@ export const termsContent: Record<Lang, LegalDoc> = {
       },
     ],
     contactTitle: 'التواصل مع الإدارة',
-    contactBody: 'لأي سؤال حول هذه الشروط أو للإبلاغ عن مخالفة: admin@dzmarine.dz.',
+    contactBody: 'لأي سؤال حول هذه الشروط أو للإبلاغ عن مخالفة: Alphawisky1990@gmail.com.',
   },
   fr: {
     title: "Conditions d'utilisation",
@@ -367,7 +367,7 @@ export const termsContent: Record<Lang, LegalDoc> = {
       },
     ],
     contactTitle: "Contacter l'administration",
-    contactBody: 'Pour toute question sur ces conditions ou pour signaler une infraction : admin@dzmarine.dz.',
+    contactBody: 'Pour toute question sur ces conditions ou pour signaler une infraction : Alphawisky1990@gmail.com.',
   },
   en: {
     title: 'Terms of Use',
@@ -437,6 +437,6 @@ export const termsContent: Record<Lang, LegalDoc> = {
       },
     ],
     contactTitle: 'Contact the administration',
-    contactBody: 'For any question about these terms or to report a violation: admin@dzmarine.dz.',
+    contactBody: 'For any question about these terms or to report a violation: Alphawisky1990@gmail.com.',
   },
 };

@@ -83,8 +83,8 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
             <h2 className="text-base font-bold text-slate-900 dark:text-white">{doc.contactTitle}</h2>
             <p className="mt-2 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">{doc.contactBody}</p>
           </div>
-          <a href="mailto:admin@dzmarine.dz" className="btn-primary shrink-0">
-            <Mail className="h-4 w-4" /> admin@dzmarine.dz
+          <a href="mailto:Alphawisky1990@gmail.com" className="btn-primary shrink-0">
+            <Mail className="h-4 w-4" /> Alphawisky1990@gmail.com
           </a>
         </div>
       </div>

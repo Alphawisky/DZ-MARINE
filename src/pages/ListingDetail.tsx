@@ -150,7 +150,6 @@ export default function ListingDetail() {
         .from('listings')
         .select('*, listing_images(*), categories(*)')
         .eq('status', 'approved')
-        .gte('expires_at', new Date().toISOString())
         .neq('id', id!)
         .limit(4);
       moreQuery = data.store_id
@@ -304,7 +303,6 @@ export default function ListingDetail() {
   const conditionLabel = listing.condition === 'new' ? t('listings.new') : t('listings.used');
   const dateLocale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr' : 'en';
   const postedDate = new Date(listing.created_at).toLocaleDateString(dateLocale);
-  const expiresDate = new Date(listing.expires_at).toLocaleDateString(dateLocale);
   const priceText = listing.price != null
     ? `${Number(listing.price).toLocaleString()} ${t('common.dzd')}`
     : t('create.free');
@@ -528,10 +526,6 @@ export default function ListingDetail() {
                 <p className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">
                   {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
                 </p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listing.activeUntil')}</p>
-                <p className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{expiresDate}</p>
               </div>
             </div>
           </div>

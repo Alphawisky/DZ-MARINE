@@ -64,7 +64,6 @@ export default function Home() {
           .select('*, listing_images(*), categories(*), stores(id, name, slug, is_verified, logo_url)')
           .eq('status', 'approved')
           .eq('is_featured', true)
-          .gte('expires_at', now)
           .or(`featured_end.is.null,featured_end.gte.${now}`)
           .order('refreshed_at', { ascending: false })
           .limit(12),
@@ -72,7 +71,6 @@ export default function Home() {
           .from('listings')
           .select('*, listing_images(*), categories(*), stores(id, name, slug, is_verified, logo_url)')
           .eq('status', 'approved')
-          .gte('expires_at', now)
           .order('is_featured', { ascending: false })
           .order('refreshed_at', { ascending: false })
           .limit(24),
@@ -83,7 +81,7 @@ export default function Home() {
           .order('is_featured', { ascending: false })
           .order('rating_avg', { ascending: false })
           .limit(4),
-        supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'approved').gte('expires_at', now),
+        supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
         supabase.rpc('category_listing_counts'),
       ]);
 

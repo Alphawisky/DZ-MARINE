@@ -146,4 +146,61 @@ describe('security migration contract', () => {
     expect(sql).toContain("'image/avif'");
     expect(sql).not.toContain("'image/svg+xml'");
   });
+
+  it('removes listing expiry: neutralizes the expiry job and restores expired listings', () => {
+    const sql = migration('20261121090000_remove_listing_expiry.sql');
+    // The scheduled job becomes a no-op: same signature, always reports 0.
+    expect(sql).toContain('CREATE OR REPLACE FUNCTION public.expire_listings() RETURNS integer');
+    expect(sql).toContain('RETURN 0;');
+    // Listings that already expired are restored to published.
+    expect(sql).toContain("SET status = 'approved'\nWHERE status = 'expired'");
+    // The pg_cron schedule is removed when it exists.
+    expect(sql).toContain("cron.unschedule('expire-listings')");
+    // Every listing RPC / trigger that gated on expiry is redefined.
+    // (Case-insensitive: category_listing_counts is written in lowercase
+    // SQL in its source migration.)
+    for (const fn of [
+      'FUNCTION public.refresh_listing',
+      'FUNCTION public.create_listing_promotion',
+      'FUNCTION public.protect_listing_update',
+      'FUNCTION public.get_listing_phone',
+      'FUNCTION public.increment_phone_clicks',
+      'FUNCTION public.increment_view',
+      'FUNCTION public.check_listing_limit',
+      'FUNCTION public.auto_refresh_paid_store_listings',
+      'FUNCTION public.category_listing_counts',
+      'FUNCTION public.admin_dashboard_summary',
+    ]) {
+      expect(sql.toLowerCase()).toContain(fn.toLowerCase());
+    }
+    // No listing expiry check survives anywhere in the migration: the
+    // expires_at column is only mentioned in the header comment.
+    expect(sql).not.toContain('expires_at <=');
+    expect(sql).not.toContain('expires_at <');
+    expect(sql).not.toContain('expires_at >');
+    expect(sql).not.toContain('expires_at IS NULL');
+    // The column itself is kept (NOT NULL, inserts rely on the default).
+    expect(sql).not.toContain('DROP COLUMN');
+    // The public category counts keep their hardening (SECURITY INVOKER
+    // + empty search_path from 20261102010228), not the original DEFINER.
+    expect(sql).toContain('security invoker');
+  });
+
+  it('keeps public listing queries free of any expiry filter', () => {
+    const pages = [
+      'src/pages/Listings.tsx',
+      'src/pages/Home.tsx',
+      'src/pages/ListingDetail.tsx',
+      'src/pages/StorePage.tsx',
+      'src/pages/Favorites.tsx',
+      'src/pages/CreateListing.tsx',
+      'src/pages/MyListings.tsx',
+      'src/pages/MyStore.tsx',
+      'src/components/ListingPreviewModal.tsx',
+    ];
+    for (const page of pages) {
+      const source = readFileSync(resolve(process.cwd(), page), 'utf8');
+      expect(source).not.toContain('expires_at');
+    }
+  });
 });

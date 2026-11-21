@@ -124,7 +124,6 @@ export default function MyListings() {
       featured,
       nextRefresh,
       canRefresh: listing.status === 'approved'
-        && new Date(listing.expires_at).getTime() > now
         && now >= nextRefresh,
     };
   }

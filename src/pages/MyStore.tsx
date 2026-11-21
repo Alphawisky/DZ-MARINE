@@ -308,10 +308,9 @@ export default function MyStore() {
   }
 
   // Shelf usage mirrors the server-side quota: live listings only (draft,
-  // pending, approved — not expired). The DB trigger remains authoritative.
+  // pending, approved). The DB trigger remains authoritative.
   const liveListingCount = listings.filter((listing) =>
     ['draft', 'pending', 'approved'].includes(listing.status)
-    && (!listing.expires_at || new Date(listing.expires_at) > new Date())
   ).length;
   const storeQuota = { used: liveListingCount, max: subscription?.plans?.max_listings ?? 5 };
   const roundedRating = store ? Math.round(store.rating_avg) : 0;

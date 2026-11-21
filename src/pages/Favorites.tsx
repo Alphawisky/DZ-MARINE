@@ -27,7 +27,6 @@ export default function Favorites() {
         .select('listing_id, listings!inner(*, listing_images(*), categories(*))')
         .eq('user_id', profile.id)
         .eq('listings.status', 'approved')
-        .gte('listings.expires_at', new Date().toISOString())
         .order('created_at', { ascending: false });
       const rows = ((favs ?? []).map((f) => f.listings) as unknown as (Listing | null)[])
         .filter((x): x is Listing => !!x);

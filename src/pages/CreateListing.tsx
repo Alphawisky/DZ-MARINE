@@ -95,8 +95,7 @@ export default function CreateListing() {
           .from('listings')
           .select('id', { count: 'exact', head: true })
           .eq('store_id', data.id)
-          .in('status', ['draft', 'pending', 'approved'])
-          .or(`expires_at.is.null,expires_at.gt.${now}`),
+          .in('status', ['draft', 'pending', 'approved']),
         supabase
           .from('subscriptions')
           .select('plans(max_listings)')

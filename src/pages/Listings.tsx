@@ -85,12 +85,10 @@ export default function Listings() {
     const id = ++requestId.current;
     setLoading(true);
     await expirePromotions();
-    const now = new Date().toISOString();
     let req = supabase
       .from('listings')
       .select('*, listing_images(*), categories(*), stores(id, name, slug, is_verified, logo_url)', { count: 'exact' })
-      .eq('status', 'approved')
-      .gte('expires_at', now);
+      .eq('status', 'approved');
 
     if (query.q) req = req.ilike('title', `%${query.q}%`);
     if (query.category) {

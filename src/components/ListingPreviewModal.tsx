@@ -56,10 +56,9 @@ export default function ListingPreviewModal({
   const featuredActive = listing.is_featured
     && (!listing.featured_end || new Date(listing.featured_end).getTime() > now);
   const isApproved = listing.status === 'approved';
-  const isExpired = new Date(listing.expires_at).getTime() <= now;
   const cooldownMs = featuredActive ? 60 * 60 * 1000 : 6 * 60 * 60 * 1000;
   const nextRefresh = new Date(listing.refreshed_at).getTime() + cooldownMs;
-  const canRefresh = isApproved && !isExpired && now >= nextRefresh;
+  const canRefresh = isApproved && now >= nextRefresh;
   const promotionIsOpen = Boolean(requestedPaymentId)
     || promotion?.status === 'pending'
     || promotion?.status === 'active';
@@ -267,7 +266,6 @@ export default function ListingPreviewModal({
                   <div className="flex items-center justify-between gap-3"><dt>{t('listings.condition')}</dt><dd className="font-semibold">{listing.condition === 'new' ? t('listings.new') : t('listings.used')}</dd></div>
                   <div className="flex items-center justify-between gap-3"><dt>{t('listings.category')}</dt><dd className="font-semibold">{categoryName}</dd></div>
                   <div className="flex items-center justify-between gap-3"><dt>{t('listing.lastRefresh')}</dt><dd className="font-semibold">{new Date(listing.refreshed_at).toLocaleString(localeFor(lang))}</dd></div>
-                  <div className="flex items-center justify-between gap-3"><dt>{t('listing.activeUntil')}</dt><dd className="font-semibold">{new Date(listing.expires_at).toLocaleDateString(localeFor(lang))}</dd></div>
                   {featuredActive && listing.featured_end && (
                     <div className="flex items-center justify-between gap-3 text-amber-600 dark:text-amber-300">
                       <dt>{t('listing.promotionUntil')}</dt><dd className="font-semibold">{new Date(listing.featured_end).toLocaleDateString(localeFor(lang))}</dd>

@@ -90,14 +90,12 @@ export default function StorePage() {
         const { data: s } = await supabase.from('stores').select('*').eq('slug', slug!).maybeSingle();
         if (!s) return;
         setStore(s);
-        const now = new Date().toISOString();
         const [listRes, revRes] = await Promise.all([
           supabase
             .from('listings')
             .select('*, listing_images(*), categories(*)')
             .eq('store_id', s.id)
             .eq('status', 'approved')
-            .gte('expires_at', now)
             .order('is_featured', { ascending: false })
             .order('refreshed_at', { ascending: false })
             .limit(12),

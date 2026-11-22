@@ -164,7 +164,7 @@ export default function StorePage() {
       <div className="pb-12" aria-busy="true">
         <div className="h-52 animate-pulse bg-slate-200/80 dark:bg-white/5 sm:h-64" />
         <div className="container-page -mt-14 sm:-mt-16">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-pub-lg dark:border-white/10 dark:bg-[#0b1118] sm:p-7">
+          <div className="card p-5 shadow-pub-lg sm:p-7">
             <div className="flex gap-5">
               <div className="-mt-16 h-24 w-24 shrink-0 animate-pulse rounded-[1.4rem] bg-slate-200 ring-4 ring-white dark:bg-white/10 dark:ring-[#0b1118] sm:h-28 sm:w-28" />
               <div className="flex-1 space-y-3 pt-2">
@@ -193,7 +193,7 @@ export default function StorePage() {
           </span>
           <h1 className="mt-4 text-xl font-extrabold text-slate-800 dark:text-slate-100">{t('listings.noResults')}</h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('stores.noListingsHint')}</p>
-          <Link to="/stores" className="btn-primary mt-5">{t('stores.title')}</Link>
+          <Link to="/stores" className="btn-primary mt-5 min-h-[44px]">{t('stores.title')}</Link>
         </div>
       </div>
     );
@@ -205,6 +205,7 @@ export default function StorePage() {
   const hasRail = hasContact || hasAbout;
   const isOwner = profile?.id === store.owner_id;
   const roundedRating = Math.round(store.rating_avg);
+  const memberYear = new Date(store.created_at).getFullYear();
 
   // Star distribution over the fetched (most recent) reviews — 5→1.
   const distTotal = reviews.length;
@@ -215,10 +216,16 @@ export default function StorePage() {
   }));
 
   const contactTile =
-    'flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-3 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:shadow-pub dark:border-white/10 dark:bg-white/5 dark:text-slate-200';
+    'flex min-h-[56px] items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-3 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:shadow-pub dark:border-white/10 dark:bg-white/5 dark:text-slate-200';
+
+  const jumpChips: { href: string; label: string; show: boolean }[] = [
+    { href: '#store-listings', label: t('stores.listings'), show: true },
+    { href: '#store-reviews', label: t('stores.reviews'), show: true },
+    { href: '#store-contact', label: t('stores.contact'), show: hasContact },
+  ];
 
   return (
-    <div className="pb-14">
+    <div className="page-fade pb-14">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative h-52 overflow-hidden bg-gradient-to-br from-ocean-800 via-ocean-950 to-aqua-950 sm:h-64">
         <div className="absolute inset-0">
@@ -245,7 +252,7 @@ export default function StorePage() {
           {isOwner && (
             <Link
               to="/my-store"
-              className="flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-ocean-900 shadow-sm backdrop-blur transition hover:bg-white dark:bg-ocean-950/85 dark:text-white dark:hover:bg-ocean-950"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-ocean-900 shadow-sm backdrop-blur transition hover:bg-white dark:bg-ocean-950/85 dark:text-white dark:hover:bg-ocean-950"
             >
               <Plus className="h-3.5 w-3.5" />
               {t('stores.addListing')}
@@ -256,8 +263,8 @@ export default function StorePage() {
 
       {/* ── Identity card ────────────────────────────────────────────────── */}
       <div className="container-page -mt-14 sm:-mt-16">
-        <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-pub-lg backdrop-blur dark:border-white/10 dark:bg-[#0b1118]/95 sm:p-7">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="card p-5 shadow-pub-lg sm:p-7">
+          <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-start">
             {store.logo_url ? (
               <img
                 src={store.logo_url}
@@ -293,71 +300,98 @@ export default function StorePage() {
                 <span>{wilayaLabel(store.wilaya, lang)}</span>
                 {store.commune && <span className="text-slate-300 dark:text-slate-600">·</span>}
                 {store.commune && <span>{store.commune}</span>}
+                <span className="text-slate-300 dark:text-slate-600">·</span>
+                <span>
+                  {t('v2.stores.memberSince')} {memberYear}
+                </span>
               </p>
 
-              {/* Stats strip */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-white/5 dark:bg-white/[0.04] sm:gap-x-7">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-2xl font-black leading-none text-slate-900 dark:text-white">
+              {/* Stats strip — 3 equal columns on every screen */}
+              <div className="mt-4 grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/80 dark:divide-white/5 dark:border-white/5 dark:bg-white/[0.04] rtl:divide-x-reverse">
+                <div className="flex flex-col items-center gap-1 px-2 py-3 sm:flex-row sm:justify-center sm:gap-2.5">
+                  <span className="text-xl font-black leading-none text-slate-900 dark:text-white sm:text-2xl">
                     {store.rating_count > 0 ? store.rating_avg.toFixed(1) : '—'}
                   </span>
-                  <div>
-                    <Stars value={roundedRating} className="h-3.5 w-3.5" />
+                  <div className="text-center sm:text-start">
+                    <Stars value={roundedRating} className="h-3 w-3" />
                     <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
                       {t('stores.rating')} ({store.rating_count})
                     </p>
                   </div>
                 </div>
-                <span className="hidden h-9 w-px bg-slate-200 dark:bg-white/10 sm:block" />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col items-center gap-1 px-2 py-3 sm:flex-row sm:justify-center sm:gap-2">
                   <Users className="h-4 w-4 text-ocean-400 dark:text-aqua-500" />
-                  <div>
-                    <p className="text-lg font-black leading-none text-slate-900 dark:text-white">{store.followers_count}</p>
+                  <div className="text-center sm:text-start">
+                    <p className="text-lg font-black leading-none text-slate-900 dark:text-white sm:text-xl">{store.followers_count}</p>
                     <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('stores.followers')}</p>
                   </div>
                 </div>
-                <span className="hidden h-9 w-px bg-slate-200 dark:bg-white/10 sm:block" />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col items-center gap-1 px-2 py-3 sm:flex-row sm:justify-center sm:gap-2">
                   <Package className="h-4 w-4 text-ocean-400 dark:text-aqua-500" />
-                  <div>
-                    <p className="text-lg font-black leading-none text-slate-900 dark:text-white">{listings.length}</p>
+                  <div className="text-center sm:text-start">
+                    <p className="text-lg font-black leading-none text-slate-900 dark:text-white sm:text-xl">{listings.length}</p>
                     <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('stores.listingsShort')}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              {/* Actions — full-width primary action on phones */}
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={toggleFollow}
                   disabled={!profile || isOwner}
-                  className={`${following ? 'btn-secondary' : 'btn-primary'} !px-4 !py-2.5 disabled:cursor-not-allowed disabled:opacity-50`}
+                  className={`${following ? 'btn-secondary' : 'btn-primary'} min-h-[44px] w-full !px-4 sm:w-auto`}
                   title={!profile ? t('auth.login') : undefined}
                 >
                   {following ? <UserMinus className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
                   {following ? t('stores.unfollow') : t('stores.follow')}
                 </button>
+                {store.phone && (
+                  <a href={`tel:${store.phone}`} className="btn-secondary min-h-[44px] w-full sm:w-auto">
+                    <Phone className="h-4 w-4" />
+                    {t('shell.phone')}
+                  </a>
+                )}
+                {store.whatsapp && (
+                  <a href={waHref(store.whatsapp)} target="_blank" rel="noreferrer noopener" className="btn-secondary min-h-[44px] w-full sm:w-auto">
+                    <MessageCircle className="h-4 w-4" />
+                    WhatsApp
+                  </a>
+                )}
                 {isOwner && (
                   <>
-                    <Link to="/create-listing" className="btn-secondary !px-4 !py-2.5">
+                    <Link to="/create-listing" className="btn-secondary min-h-[44px] w-full sm:w-auto">
                       <Plus className="h-4 w-4" />
                       {t('stores.addListing')}
                     </Link>
-                    <Link to="/my-store" className="btn-secondary !px-4 !py-2.5">{t('stores.editStore')}</Link>
+                    <Link to="/my-store" className="btn-secondary min-h-[44px] w-full sm:w-auto">{t('stores.editStore')}</Link>
                   </>
                 )}
               </div>
             </div>
           </div>
         </div>
+
+        {/* Section jump chips */}
+        <nav className="mt-4 flex gap-2 overflow-x-auto pb-0.5 no-scrollbar" aria-label={store.name}>
+          {jumpChips.filter((chip) => chip.show).map((chip) => (
+            <a
+              key={chip.href}
+              href={chip.href}
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-slate-200/90 bg-white px-4 text-sm font-bold text-slate-600 shadow-pub transition hover:border-ocean-200 hover:text-ocean-800 dark:border-white/10 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-white/20 dark:hover:text-white"
+            >
+              {chip.label}
+            </a>
+          ))}
+        </nav>
       </div>
 
       {/* ── Body: main + side rail ───────────────────────────────────────── */}
-      <div className={`container-page mt-8 ${hasRail ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
+      <div className={`container-page mt-6 sm:mt-8 ${hasRail ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]' : ''}`}>
         <div className="min-w-0">
           {/* Listings */}
-          <section>
+          <section id="store-listings" className="scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="pub-eyebrow">{t('home.stores')}</p>
@@ -373,7 +407,7 @@ export default function StorePage() {
                   <StoreIcon className="h-6 w-6" />
                 </span>
                 <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t('stores.noListingsHint')}</p>
-                <Link to="/listings" className="btn-secondary mt-4">{t('listings.title')}</Link>
+                <Link to="/listings" className="btn-secondary mt-4 min-h-[44px]">{t('listings.title')}</Link>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -383,11 +417,11 @@ export default function StorePage() {
           </section>
 
           {/* Reviews */}
-          <section className="mt-10">
+          <section id="store-reviews" className="mt-10 scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">{t('stores.reviews')}</h2>
               {profile && !isOwner && (
-                <button className="btn-secondary" onClick={() => setShowReviewForm((value) => !value)}>
+                <button type="button" className="btn-secondary min-h-[44px]" onClick={() => setShowReviewForm((value) => !value)}>
                   <Star className="h-4 w-4" />
                   {t('stores.writeReview')}
                 </button>
@@ -397,10 +431,10 @@ export default function StorePage() {
             {showReviewForm && (
               <div className="card mb-4 space-y-3 p-5 animate-fade-in">
                 <div>
-                  <label className="label">{t('stores.yourRating')}</label>
-                  <div className="flex gap-1">
+                  <span className="label" id="store-review-rating-label">{t('stores.yourRating')}</span>
+                  <div className="flex gap-1" role="group" aria-labelledby="store-review-rating-label">
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <button key={n} type="button" onClick={() => setMyRating(n)} aria-label={`${n} stars`}>
+                      <button key={n} type="button" onClick={() => setMyRating(n)} aria-label={`${n} / 5`} aria-pressed={myRating === n} className="flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-amber-50 dark:hover:bg-amber-400/10">
                         <Star className={`h-7 w-7 transition hover:scale-110 ${n <= myRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
                       </button>
                     ))}
@@ -416,7 +450,7 @@ export default function StorePage() {
                     onChange={(event) => setComment(event.target.value)}
                   />
                 </div>
-                <button className="btn-primary" onClick={submitReview}>{t('stores.submitReview')}</button>
+                <button type="button" className="btn-primary min-h-[44px] w-full sm:w-auto" onClick={submitReview}>{t('stores.submitReview')}</button>
               </div>
             )}
 
@@ -489,7 +523,7 @@ export default function StorePage() {
 
         {/* Side rail: about + contact */}
         {hasRail && (
-          <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start">
+          <aside id="store-contact" className="min-w-0 scroll-mt-24 space-y-5 lg:sticky lg:top-24 lg:self-start">
             {hasAbout && (
               <div className="card p-5">
                 <h3 className="flex items-center gap-2 text-sm font-black text-slate-900 dark:text-white">

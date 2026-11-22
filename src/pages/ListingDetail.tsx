@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -33,13 +33,12 @@ import { wilayaLabel, type Listing } from '@/lib/types';
 import ListingCard from '@/components/ListingCard';
 import BackArrow from '@/components/BackArrow';
 import { attachStores } from '@/lib/listingStores';
+import { useFavorites } from '@/lib/useFavorites';
 import ReportModal from '@/components/ReportModal';
 import Comments from '@/components/Comments';
 import SellerRating from '@/components/SellerRating';
 import MessageSellerButton from '@/components/MessageSellerButton';
 import { absoluteUrl, productJsonLd, usePageMeta } from '@/lib/seo';
-
-
 
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>();
@@ -47,6 +46,7 @@ export default function ListingDetail() {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { favIds, toggle } = useFavorites();
   const [listing, setListing] = useState<Listing | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [activeImg, setActiveImg] = useState(0);
@@ -54,17 +54,15 @@ export default function ListingDetail() {
   const [phone, setPhone] = useState<string | null>(null);
   const [phoneLoading, setPhoneLoading] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
-  const [isFav, setIsFav] = useState(false);
   const [more, setMore] = useState<Listing[]>([]);
   const [reportOpen, setReportOpen] = useState(false);
-  const [favMap, setFavMap] = useState<Map<string, boolean>>(new Map());
-  const favSetRef = useRef<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
   const [actionNotice, setActionNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const shareUrl = absoluteUrl(`/listings/${id ?? ''}`);
+  const isFav = id ? favIds.has(id) : false;
 
   usePageMeta({
     title: listing ? `${listing.title} — DZ Marine` : `${t('listing.details')} — DZ Marine`,
@@ -88,10 +86,6 @@ export default function ListingDetail() {
         : null,
   });
 
-  function setFavMapFromList(list: Listing[]) {
-    setFavMap(new Map(list.map((l) => [l.id, favSetRef.current.has(l.id)])));
-  }
-
   useEffect(() => {
     (async () => {
       // Reset all listing-specific state so a previous listing never leaks
@@ -103,9 +97,7 @@ export default function ListingDetail() {
       setShowPhone(false);
       setPhone(null);
       setPhoneError(false);
-      setIsFav(false);
       setMore([]);
-      setFavMap(new Map());
       setPublishing(false);
       setActionNotice(null);
 
@@ -137,15 +129,6 @@ export default function ListingDetail() {
           // View counting must never block listing details.
         }
       }
-      if (profile) {
-        const { data: favs } = await supabase
-          .from('favorites')
-          .select('listing_id')
-          .eq('user_id', profile.id);
-        const set = new Set((favs ?? []).map((f) => f.listing_id));
-        setIsFav(set.has(id!));
-        favSetRef.current = set;
-      }
       let moreQuery = supabase
         .from('listings')
         .select('*, listing_images(*), categories(*)')
@@ -158,10 +141,9 @@ export default function ListingDetail() {
       const { data: moreData } = await moreQuery;
       const moreRows = await attachStores((moreData ?? []) as Listing[]);
       setMore(moreRows);
-      setFavMapFromList(moreRows);
       setLoading(false);
     })();
-  }, [id, profile]);
+  }, [id]);
 
   async function handleShowPhone() {
     if (!profile) {
@@ -188,13 +170,7 @@ export default function ListingDetail() {
       navigate('/login', { state: { from: location.pathname } });
       return;
     }
-    if (isFav) {
-      await supabase.from('favorites').delete().eq('user_id', profile.id).eq('listing_id', id!);
-      setIsFav(false);
-    } else {
-      await supabase.from('favorites').insert({ listing_id: id! });
-      setIsFav(true);
-    }
+    await toggle(id!);
   }
 
   async function publishListing() {
@@ -240,34 +216,13 @@ export default function ListingDetail() {
     await copyShareLink();
   }
 
-  async function toggleMoreFav(moreId: string) {
-    if (!profile) {
-      navigate('/login', { state: { from: location.pathname } });
-      return;
-    }
-    const has = favMap.get(moreId) ?? false;
-    const next = new Map(favMap);
-    if (has) next.delete(moreId);
-    else next.set(moreId, true);
-    setFavMap(next);
-    if (has) {
-      await supabase.from('favorites').delete().eq('user_id', profile.id).eq('listing_id', moreId);
-    } else {
-      const { error } = await supabase.from('favorites').insert({ listing_id: moreId });
-      if (error) {
-        const revert = new Map(favMap);
-        setFavMap(revert);
-      }
-    }
-  }
-
   if (loading) {
     return (
       <div className="container-page py-5 sm:py-8" aria-busy="true">
         <div className="h-8 w-24 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="space-y-5">
-            <div className="aspect-[4/3] animate-pulse rounded-3xl bg-slate-200/75 dark:bg-white/5 sm:aspect-[16/10]" />
+          <div className="min-w-0 space-y-5">
+            <div className="-mx-4 aspect-[4/3] animate-pulse bg-slate-200/75 dark:bg-white/5 sm:mx-0 sm:aspect-[16/10] sm:rounded-3xl" />
             <div className="h-44 animate-pulse rounded-3xl bg-slate-200/60 dark:bg-white/5" />
           </div>
           <div className="h-80 animate-pulse rounded-3xl bg-slate-200/60 dark:bg-white/5" />
@@ -299,10 +254,12 @@ export default function ListingDetail() {
   const previewMode = !!profile
     && (isOwner || isAdminPreview)
     && listing.status !== 'approved';
+  const sellerVerified = listing.stores ? listing.stores.is_verified : !!listing.profiles?.is_verified;
   const categoryName = localizeName(listing.categories, lang);
   const conditionLabel = listing.condition === 'new' ? t('listings.new') : t('listings.used');
   const dateLocale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr' : 'en';
   const postedDate = new Date(listing.created_at).toLocaleDateString(dateLocale);
+  const locationText = `${wilayaLabel(listing.wilaya, lang)}${listing.commune ? ` — ${listing.commune}` : ''}`;
   const priceText = listing.price != null
     ? `${Number(listing.price).toLocaleString()} ${t('common.dzd')}`
     : t('create.free');
@@ -338,12 +295,12 @@ export default function ListingDetail() {
             {isOwner && (
               <div className="flex flex-wrap gap-2">
                 {(listing.status === 'draft' || listing.status === 'rejected') && (
-                  <button type="button" onClick={publishListing} disabled={publishing} className="btn-primary">
+                  <button type="button" onClick={publishListing} disabled={publishing} className="btn-primary min-h-[44px]">
                     {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     {publishing ? t('listing.publishing') : t('listing.publish')}
                   </button>
                 )}
-                <Link to={`/listings/${listing.id}/edit`} className="btn-secondary">
+                <Link to={`/listings/${listing.id}/edit`} className="btn-secondary min-h-[44px]">
                   <Pencil className="h-4 w-4" /> {t('listing.editListing')}
                 </Link>
               </div>
@@ -352,11 +309,6 @@ export default function ListingDetail() {
           {listing.status === 'pending' && (
             <p className="mt-3 rounded-xl bg-amber-100/70 px-3 py-2 text-xs font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
               {t('listing.awaitingReview')}
-            </p>
-          )}
-          {listing.status === 'expired' && (
-            <p className="mt-3 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300">
-              {t('listing.publishHint')}
             </p>
           )}
           {actionNotice && (
@@ -373,88 +325,108 @@ export default function ListingDetail() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
-          <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-pub dark:border-white/10 dark:bg-[#0b1118]">
-            <div className="relative aspect-[4/3] bg-foam-100 dark:bg-white/5 sm:aspect-[16/10]">
-              {images.length > 0 ? (
-                <img
-                  src={images[activeImg]}
-                  alt={listing.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-300 dark:text-slate-600">
-                  <StoreIcon className="h-12 w-12" strokeWidth={1.2} />
-                  <span className="text-xs font-medium">{t('listings.noResults')}</span>
-                </div>
-              )}
-
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ocean-950/30 to-transparent" />
-
-              <div className="absolute top-3 flex flex-wrap items-center gap-2 ltr:left-3 rtl:right-3">
-                {featuredActive && (
-                  <span className="badge-featured shadow-sm">
-                    <Star className="h-3 w-3 fill-current" /> {t('listing.featuredBadge')}
-                  </span>
+          {/* Full-bleed gallery on phones, framed card from sm up. */}
+          <section aria-label={t('v2.detail.photos')} className="-mx-4 sm:mx-0">
+            <div className="overflow-hidden bg-white dark:bg-[#0b1118] sm:rounded-3xl sm:border sm:border-slate-200/90 sm:shadow-pub">
+              <div className="relative aspect-[4/3] bg-foam-100 dark:bg-white/5 sm:aspect-[16/10]">
+                {images.length > 0 ? (
+                  <img
+                    src={images[activeImg]}
+                    alt={listing.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-slate-400 dark:text-slate-500">
+                    <StoreIcon className="h-12 w-12" strokeWidth={1.2} />
+                    <span className="text-xs font-medium">{t('v2.detail.noImages')}</span>
+                  </div>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 shadow-sm backdrop-blur dark:bg-ocean-950/85 dark:text-slate-100">
-                  <PackageCheck className="h-3 w-3 text-ocean-500 dark:text-aqua-400" />
-                  {conditionLabel}
-                </span>
-              </div>
 
-              <div className="absolute top-3 flex items-center gap-2 ltr:right-3 rtl:left-3">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 shadow-sm backdrop-blur dark:bg-ocean-950/85 dark:text-slate-100">
-                  <Eye className="h-3 w-3 text-ocean-500 dark:text-aqua-400" /> {listing.views} {t('listing.views')}
-                </span>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ocean-950/30 to-transparent" />
+
+                <div className="absolute top-3 flex flex-wrap items-center gap-2 ltr:left-3 rtl:right-3">
+                  {featuredActive && (
+                    <span className="badge-featured shadow-sm">
+                      <Star className="h-3 w-3 fill-current" /> {t('listing.featuredBadge')}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 shadow-sm backdrop-blur dark:bg-ocean-950/85 dark:text-slate-100">
+                    <PackageCheck className="h-3 w-3 text-ocean-500 dark:text-aqua-400" />
+                    {conditionLabel}
+                  </span>
+                </div>
+
+                <div className="absolute top-3 flex items-center gap-2 ltr:right-3 rtl:left-3">
+                  <span className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 shadow-sm backdrop-blur dark:bg-ocean-950/85 dark:text-slate-100">
+                    <Eye className="h-3 w-3 text-ocean-500 dark:text-aqua-400" /> {listing.views} {t('listing.views')}
+                  </span>
+                  {!previewMode && (
+                    <button
+                      type="button"
+                      onClick={toggleFav}
+                      aria-pressed={isFav}
+                      aria-label={t('listing.fav')}
+                      title={t('listing.fav')}
+                      className={`flex h-11 w-11 items-center justify-center rounded-full shadow-md transition hover:scale-105 active:scale-95 ${
+                        isFav
+                          ? 'bg-rose-500 text-white dark:bg-rose-500'
+                          : 'bg-white/95 text-slate-600 backdrop-blur hover:text-rose-500 dark:bg-ocean-950/85 dark:text-slate-200 dark:hover:text-rose-400'
+                      }`}
+                    >
+                      <Heart className={`h-5 w-5 ${isFav ? 'fill-current' : ''}`} />
+                    </button>
+                  )}
+                </div>
+
+                {images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setActiveImg((activeImg - 1 + images.length) % images.length)}
+                      className="absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:scale-105 hover:bg-white dark:bg-ocean-950/85 dark:text-slate-100 ltr:left-3 rtl:right-3"
+                      aria-label={t('v2.detail.prevPhoto')}
+                    >
+                      <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveImg((activeImg + 1) % images.length)}
+                      className="absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:scale-105 hover:bg-white dark:bg-ocean-950/85 dark:text-slate-100 ltr:right-3 rtl:left-3"
+                      aria-label={t('v2.detail.nextPhoto')}
+                    >
+                      <ChevronRight className="h-5 w-5 rtl:rotate-180" />
+                    </button>
+                    <span className="absolute bottom-3 inline-flex items-center rounded-full bg-ocean-950/70 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur ltr:right-3 rtl:left-3">
+                      {activeImg + 1} / {images.length}
+                    </span>
+                  </>
+                )}
               </div>
 
               {images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setActiveImg((activeImg - 1 + images.length) % images.length)}
-                    className="absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:scale-105 hover:bg-white dark:bg-ocean-950/85 dark:text-slate-100 ltr:left-3 rtl:right-3"
-                    aria-label="previous"
-                  >
-                    <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveImg((activeImg + 1) % images.length)}
-                    className="absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:scale-105 hover:bg-white dark:bg-ocean-950/85 dark:text-slate-100 ltr:right-3 rtl:left-3"
-                    aria-label="next"
-                  >
-                    <ChevronRight className="h-5 w-5 rtl:rotate-180" />
-                  </button>
-                  <span className="absolute bottom-3 inline-flex items-center rounded-full bg-ocean-950/70 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur ltr:right-3 rtl:left-3">
-                    {activeImg + 1} / {images.length}
-                  </span>
-                </>
+                <div className="no-scrollbar flex snap-x gap-2 overflow-x-auto p-3">
+                  {images.map((img, index) => (
+                    <button
+                      key={`${img}-${index}`}
+                      type="button"
+                      onClick={() => setActiveImg(index)}
+                      aria-current={index === activeImg}
+                      className={`h-16 w-20 shrink-0 snap-start overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-24 ${
+                        index === activeImg
+                          ? 'border-ocean-500 ring-2 ring-ocean-500/15 dark:border-aqua-500'
+                          : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}
+                      aria-label={`${t('v2.detail.photo')} ${index + 1}`}
+                    >
+                      <img src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
+          </section>
 
-            {images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto p-3">
-                {images.map((img, index) => (
-                  <button
-                    key={`${img}-${index}`}
-                    type="button"
-                    onClick={() => setActiveImg(index)}
-                    className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-24 ${
-                      index === activeImg
-                        ? 'border-ocean-500 ring-2 ring-ocean-500/15'
-                        : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
-                    aria-label={`${index + 1}`}
-                  >
-                    <img src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-pub dark:border-white/10 dark:bg-[#0b1118] sm:p-6">
+          <div className="card p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               {categoryName && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-ocean-50 px-2.5 py-1 text-[10px] font-bold text-ocean-700 dark:bg-aqua-500/10 dark:text-aqua-300">
@@ -464,6 +436,11 @@ export default function ListingDetail() {
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:bg-white/5 dark:text-slate-300">
                 <PackageCheck className="h-3 w-3" /> {conditionLabel}
               </span>
+              {sellerVerified && (
+                <span className="badge-approved">
+                  <BadgeCheck className="h-3 w-3" /> {t('v2.detail.verifiedSeller')}
+                </span>
+              )}
               <span className="text-[10px] font-medium text-slate-400">
                 {t('listing.number')}: <span className="font-mono font-semibold text-slate-500 dark:text-slate-400">{listing.listing_number}</span>
               </span>
@@ -476,7 +453,7 @@ export default function ListingDetail() {
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" />
-                {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
+                {locationText}
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" />
@@ -505,34 +482,44 @@ export default function ListingDetail() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-pub dark:border-white/10 dark:bg-[#0b1118] sm:p-6">
+          <div className="card p-5 sm:p-6">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ocean-50 text-ocean-600 dark:bg-aqua-500/10 dark:text-aqua-300">
                 <Tag className="h-4 w-4" />
               </span>
               <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{t('listing.specs')}</h2>
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.category')}</p>
-                <p className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{categoryName || '—'}</p>
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.category')}</dt>
+                <dd className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{categoryName || '—'}</dd>
               </div>
               <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.condition')}</p>
-                <p className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{conditionLabel}</p>
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.condition')}</dt>
+                <dd className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{conditionLabel}</dd>
               </div>
               <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.wilaya')}</p>
-                <p className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">
-                  {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
-                </p>
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listings.wilaya')}</dt>
+                <dd className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{locationText}</dd>
               </div>
-            </div>
+              <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listing.number')}</dt>
+                <dd className="mt-1 font-mono text-xs font-bold text-slate-700 dark:text-slate-200">{listing.listing_number}</dd>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listing.views')}</dt>
+                <dd className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{listing.views}</dd>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-foam-50/70 px-3.5 py-3 dark:border-white/5 dark:bg-white/[0.03]">
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('listing.postedOn')}</dt>
+                <dd className="mt-1 text-xs font-bold text-slate-700 dark:text-slate-200">{postedDate}</dd>
+              </div>
+            </dl>
           </div>
         </div>
 
         <aside className="space-y-4">
-          <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-pub dark:border-white/10 dark:bg-[#0b1118]">
+          <div className="card overflow-hidden lg:sticky lg:top-5">
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -551,8 +538,8 @@ export default function ListingDetail() {
               </div>
 
               <div className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <MapPin className="h-4 w-4 text-ocean-500 dark:text-aqua-400" />
-                {wilayaLabel(listing.wilaya, lang)}{listing.commune ? ` — ${listing.commune}` : ''}
+                <MapPin className="h-4 w-4 shrink-0 text-ocean-500 dark:text-aqua-400" />
+                {locationText}
               </div>
 
               {previewMode ? (
@@ -561,12 +548,15 @@ export default function ListingDetail() {
                 </div>
               ) : (
                 <>
-                  <div className="mt-5 space-y-3">
+                  <h2 className="mt-5 border-t border-slate-100 pt-5 text-sm font-extrabold text-slate-800 dark:border-white/5 dark:text-slate-100">
+                    {t('v2.detail.contact')}
+                  </h2>
+                  <div className="mt-3 space-y-3">
                     {!profile ? (
                       <Link
                         to="/login"
                         state={{ from: location.pathname }}
-                        className="btn-primary w-full !py-3"
+                        className="btn-primary min-h-[44px] w-full !py-3"
                       >
                         <PhoneCall className="h-4 w-4" />
                         {t('listing.loginToContact')}
@@ -578,7 +568,7 @@ export default function ListingDetail() {
                         </p>
                         <a
                           href={`tel:${phone.replace(/\s+/g, '')}`}
-                          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
+                          className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
                           dir="ltr"
                         >
                           <PhoneCall className="h-4 w-4 fill-current" />
@@ -590,7 +580,7 @@ export default function ListingDetail() {
                         type="button"
                         onClick={handleShowPhone}
                         disabled={phoneLoading}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
                       >
                         <PhoneCall className="h-4 w-4" />
                         {phoneLoading ? t('common.loading') : t('listing.showPhone')}
@@ -606,7 +596,12 @@ export default function ListingDetail() {
                       <button
                         type="button"
                         onClick={toggleFav}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-rose-500/30 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                        aria-pressed={isFav}
+                        className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition dark:border-white/10 dark:bg-white/5 ${
+                          isFav
+                            ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-300 dark:hover:border-rose-500/30 dark:hover:bg-rose-500/10 dark:hover:text-rose-300'
+                        }`}
                       >
                         <Heart className={`h-4 w-4 ${isFav ? 'fill-red-500 text-red-500' : ''}`} />
                         {t('listing.fav')}
@@ -615,7 +610,7 @@ export default function ListingDetail() {
                         type="button"
                         onClick={() => setReportOpen(true)}
                         disabled={!profile}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-amber-500/30 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-amber-500/30 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
                       >
                         <Flag className="h-4 w-4" /> {t('listing.report')}
                       </button>
@@ -641,7 +636,7 @@ export default function ListingDetail() {
                           href={`https://wa.me/?text=${encodeURIComponent(`${listing.title} ${shareUrl}`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-700 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 hover:shadow-sm dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/15"
+                          className="group flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-700 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 hover:shadow-sm dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/15"
                         >
                           <MessageCircle className="h-4 w-4" /> {t('share.whatsapp')}
                         </a>
@@ -649,14 +644,14 @@ export default function ListingDetail() {
                           href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-700 transition hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-100 hover:shadow-sm dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/15"
+                          className="group flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-700 transition hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-100 hover:shadow-sm dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/15"
                         >
                           <Facebook className="h-4 w-4" /> {t('share.facebook')}
                         </a>
                         <button
                           type="button"
                           onClick={copyShareLink}
-                          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:-translate-y-0.5 hover:border-ocean-300 hover:bg-ocean-50 hover:text-ocean-800 hover:shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-aqua-500/30 dark:hover:bg-aqua-500/10"
+                          className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:-translate-y-0.5 hover:border-ocean-300 hover:bg-ocean-50 hover:text-ocean-800 hover:shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-aqua-500/30 dark:hover:bg-aqua-500/10"
                           title={t('share.copy')}
                         >
                           {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Link2 className="h-4 w-4" />}
@@ -665,7 +660,7 @@ export default function ListingDetail() {
                         <button
                           type="button"
                           onClick={shareListing}
-                          className="flex items-center justify-center gap-2 rounded-xl bg-ocean-700 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-ocean-800 hover:shadow-pub dark:bg-aqua-500 dark:text-ocean-950 dark:hover:bg-aqua-400"
+                          className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-ocean-700 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-ocean-800 hover:shadow-pub dark:bg-aqua-500 dark:text-ocean-950 dark:hover:bg-aqua-400"
                           title={t('share.native')}
                         >
                           <Share2 className="h-4 w-4" /> {t('share.native')}
@@ -678,7 +673,7 @@ export default function ListingDetail() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-pub dark:border-white/10 dark:bg-[#0b1118]">
+          <div className="card p-5">
             <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-400">
               <StoreIcon className="h-3.5 w-3.5" /> {t('listing.seller')}
             </h2>
@@ -713,10 +708,20 @@ export default function ListingDetail() {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{listing.profiles?.full_name}</p>
+                  <p className="flex items-center gap-1 truncate text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <span className="truncate">{listing.profiles?.full_name}</span>
+                    {listing.profiles?.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" />}
+                  </p>
                   <p className="mt-0.5 text-[11px] text-slate-400">{wilayaLabel(listing.profiles?.wilaya ?? listing.wilaya, lang)}</p>
                 </div>
               </div>
+            )}
+            {sellerVerified && (
+              <p className="mt-3">
+                <span className="badge-approved">
+                  <BadgeCheck className="h-3 w-3" /> {t('v2.detail.verifiedSeller')}
+                </span>
+              </p>
             )}
           </div>
 
@@ -739,14 +744,79 @@ export default function ListingDetail() {
               <p className="pub-eyebrow">{t('home.latest')}</p>
               <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">{t('listing.more')}</h2>
             </div>
+            <Link to="/listings" className="btn-ghost min-h-[44px] !px-3 text-xs">
+              {t('nav.listings')}
+            </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {more.map((l) => (
-              <ListingCard key={l.id} listing={l} isFavorite={favMap.get(l.id) ?? false} onToggleFavorite={toggleMoreFav} />
+              <ListingCard key={l.id} listing={l} isFavorite={favIds.has(l.id)} onToggleFavorite={toggle} />
             ))}
           </div>
         </section>
       )}
+
+      {/* Sticky call bar on phones: the main action stays reachable while scrolling. */}
+      {!previewMode && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 shadow-[0_-8px_30px_-12px_rgb(11_42_64/0.25)] backdrop-blur dark:border-white/10 dark:bg-[#0b1118]/95 lg:hidden">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+            {!profile ? (
+              <Link
+                to="/login"
+                state={{ from: location.pathname }}
+                className="btn-primary min-h-[44px] min-w-0 flex-1 !py-3"
+              >
+                <PhoneCall className="h-4 w-4 shrink-0" />
+                <span className="truncate">{t('listing.loginToContact')}</span>
+              </Link>
+            ) : showPhone && phone ? (
+              <a
+                href={`tel:${phone.replace(/\s+/g, '')}`}
+                dir="ltr"
+                className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
+              >
+                <PhoneCall className="h-4 w-4 shrink-0 fill-current" />
+                <span className="truncate">{phone}</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleShowPhone}
+                disabled={phoneLoading}
+                className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
+              >
+                <PhoneCall className="h-4 w-4 shrink-0" />
+                <span className="truncate">{phoneLoading ? t('common.loading') : t('listing.showPhone')}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={toggleFav}
+              aria-pressed={isFav}
+              aria-label={t('listing.fav')}
+              title={t('listing.fav')}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition active:scale-95 ${
+                isFav
+                  ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+                  : 'border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
+              }`}
+            >
+              <Heart className={`h-5 w-5 ${isFav ? 'fill-red-500 text-red-500' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={shareListing}
+              aria-label={t('share.title')}
+              title={t('share.title')}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:text-ocean-700 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:text-aqua-300"
+            >
+              <Share2 className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      )}
+      {/* Spacer so the sticky bar never covers the similar listings. */}
+      {!previewMode && <div className="h-20 lg:hidden" aria-hidden="true" />}
 
       {reportOpen && (
         <ReportModal listingId={id!} onClose={() => setReportOpen(false)} />

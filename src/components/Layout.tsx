@@ -12,6 +12,7 @@ import type { Category } from '@/lib/types';
 import { isAdminTeamMember } from '@/lib/adminPermissions';
 import { supabase } from '@/lib/supabase';
 import NotificationsModal from '@/components/NotificationsModal';
+import CommandPalette from '@/components/CommandPalette';
 import BrandMark from '@/components/BrandMark';
 
 const langs: { code: Lang; label: string }[] = [
@@ -509,6 +510,8 @@ export default function Layout() {
       {isAdmin && (
         <NotificationsModal open={notifOpen} onClose={() => setNotifOpen(false)} />
       )}
+
+      <CommandPalette />
 
       <footer className="mt-10">
         {location.pathname !== '/' && (

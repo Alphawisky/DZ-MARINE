@@ -13,18 +13,21 @@ import {
   SearchX,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useUi, localizeName } from '@/lib/i18n';
-import { WILAYAS, wilayaLabel, type Category, type Listing } from '@/lib/types';
+import { WILAYAS, type Category, type Listing } from '@/lib/types';
 import { useFavorites } from '@/lib/useFavorites';
 import { attachStores } from '@/lib/listingStores';
 import ListingCard, { ListingCardSkeleton } from '@/components/ListingCard';
+import ListingFilters, { type ListingFilterValues } from '@/components/ListingFilters';
+import CompareTray from '@/components/CompareTray';
+import BoatAdvisor from '@/components/BoatAdvisor';
 import BackArrow from '@/components/BackArrow';
 import { expirePromotions } from '@/lib/listingMaintenance';
 import { usePageMeta } from '@/lib/seo';
-import { categoryIcon, categoryTone } from '@/lib/categoryIcons';
 
 const PAGE_SIZE = 20;
 
@@ -43,6 +46,7 @@ export default function Listings() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
+  const [advisorOpen, setAdvisorOpen] = useState(false);
   const requestId = useRef(0);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
@@ -53,8 +57,12 @@ export default function Listings() {
   const minPrice = searchParams.get('min') ?? '';
   const maxPrice = searchParams.get('max') ?? '';
   const sort = searchParams.get('sort') ?? 'newest';
+  const featured = searchParams.get('featured') === '1';
 
-  const query = useMemo(() => ({ q, category, wilaya, condition, minPrice, maxPrice, sort }), [q, category, wilaya, condition, minPrice, maxPrice, sort]);
+  const query = useMemo(
+    () => ({ q, category, wilaya, condition, minPrice, maxPrice, sort, featured }),
+    [q, category, wilaya, condition, minPrice, maxPrice, sort, featured]
+  );
 
   useEffect(() => {
     supabase.from('categories').select('*').eq('is_active', true).order('sort_order')
@@ -99,6 +107,7 @@ export default function Listings() {
     if (query.condition) req = req.eq('condition', query.condition);
     if (query.minPrice) req = req.gte('price', Number(query.minPrice));
     if (query.maxPrice) req = req.lte('price', Number(query.maxPrice));
+    if (query.featured) req = req.eq('is_featured', true);
 
     req = req.order('is_featured', { ascending: false });
     if (query.sort === 'priceAsc') req = req.order('price', { ascending: true, nullsFirst: false });
@@ -129,6 +138,26 @@ export default function Listings() {
     setSearchParams(next);
   }
 
+  /** Apply a filter patch to the URL in a single navigation (resets to page 1). */
+  function applyFilterPatch(patch: Partial<ListingFilterValues>) {
+    const next = new URLSearchParams(searchParams);
+    const set = (key: string, value: string | boolean) => {
+      if (typeof value === 'boolean') {
+        if (value) next.set(key, '1');
+        else next.delete(key);
+      } else if (value) next.set(key, value);
+      else next.delete(key);
+    };
+    if (patch.category !== undefined) set('category', patch.category);
+    if (patch.wilaya !== undefined) set('wilaya', patch.wilaya);
+    if (patch.condition !== undefined) set('condition', patch.condition);
+    if (patch.minPrice !== undefined) set('min', patch.minPrice);
+    if (patch.maxPrice !== undefined) set('max', patch.maxPrice);
+    if (patch.featured !== undefined) set('featured', patch.featured);
+    setPage(1);
+    setSearchParams(next);
+  }
+
   function clearAll() {
     setPage(1);
     setSearchParams(new URLSearchParams());
@@ -143,8 +172,10 @@ export default function Listings() {
   }
 
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const hasFilters = Boolean(q || category || wilaya || condition || minPrice || maxPrice);
-  const activeFilterCount = [q, category, wilaya, condition, minPrice || maxPrice].filter(Boolean).length;
+  const hasFilters = Boolean(q || category || wilaya || condition || minPrice || maxPrice || featured);
+  const activeFilterCount = [q, category, wilaya, condition, minPrice || maxPrice, featured ? 'featured' : ''].filter(Boolean).length;
+
+  const filterValues: ListingFilterValues = { category, wilaya, condition, minPrice, maxPrice, featured };
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
   if (q) activeChips.push({ key: 'q', label: `“${q}”`, clear: () => updateParam('q', '') });
@@ -171,6 +202,13 @@ export default function Listings() {
       clear: clearPrice,
     });
   }
+  if (featured) {
+    activeChips.push({
+      key: 'featured',
+      label: t('v2.listings.featuredOnly'),
+      clear: () => updateParam('featured', ''),
+    });
+  }
 
   const pageItems: (number | 'gap')[] = [];
   if (totalPages <= 7) {
@@ -193,190 +231,6 @@ export default function Listings() {
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 30);
   }
-
-  function renderFilterHeader(showClose = false) {
-    return (
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-white/5">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-slate-100">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ocean-50 text-ocean-700 dark:bg-aqua-500/10 dark:text-aqua-300">
-            <SlidersHorizontal className="h-4 w-4" />
-          </span>
-          {t('listings.filters')}
-          {activeFilterCount > 0 && (
-            <span className="rounded-full bg-ocean-700 px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-aqua-500 dark:text-ocean-950">
-              {activeFilterCount}
-            </span>
-          )}
-        </h2>
-        <div className="flex items-center gap-1">
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clearAll}
-              className="rounded-lg px-2 py-1 text-[10px] font-bold text-ocean-700 transition hover:bg-ocean-50 hover:text-ocean-900 dark:text-aqua-300 dark:hover:bg-aqua-500/10 dark:hover:text-aqua-200"
-            >
-              {t('listings.reset')}
-            </button>
-          )}
-          {showClose && (
-            <button
-              type="button"
-              onClick={() => setShowFilters(false)}
-              className="pub-icon-btn h-8 w-8"
-              aria-label={t('common.close')}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  const filterBody = (
-    <div className="space-y-5">
-      <div>
-        <p className="label !mb-2 flex items-center gap-1.5">
-          <LayoutGrid className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" /> {t('listings.category')}
-        </p>
-        <div className="flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={() => updateParam('category', '')}
-            aria-pressed={!category}
-            className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-start text-[11.5px] font-semibold transition ${
-              !category
-                ? 'border-ocean-300 bg-ocean-50 text-ocean-800 shadow-sm dark:border-aqua-500/30 dark:bg-aqua-500/10 dark:text-aqua-200'
-                : 'border-transparent text-slate-600 hover:bg-foam-100 dark:text-slate-300 dark:hover:bg-white/5'
-            }`}
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
-              <LayoutGrid className="h-3.5 w-3.5" />
-            </span>
-            <span className="truncate">{t('home.allCategories')}</span>
-          </button>
-          {categories.map((item) => {
-            const Icon = categoryIcon(item.slug);
-            const tone = categoryTone(item.slug);
-            const active = category === item.slug;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => updateParam('category', item.slug)}
-                aria-pressed={active}
-                className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-start text-[11.5px] font-semibold transition ${
-                  active
-                    ? `${tone.soft} shadow-sm`
-                    : 'border-transparent text-slate-600 hover:bg-foam-100 dark:text-slate-300 dark:hover:bg-white/5'
-                }`}
-              >
-                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${tone.soft}`}>
-                  <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
-                </span>
-                <span className="truncate">{localizeName(item, lang)}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <label className="block">
-        <span className="label !mb-2 flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" /> {t('listings.wilaya')}
-        </span>
-        <span className="relative block">
-          <select
-            value={wilaya}
-            onChange={(event) => updateParam('wilaya', event.target.value)}
-            className="input appearance-none ltr:pr-8 rtl:pl-8"
-          >
-            <option value="">{t('listings.allWilayas')}</option>
-            {WILAYAS.map((item) => (
-              <option key={item} value={item}>{wilayaLabel(item, lang)}</option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 ltr:right-3 rtl:left-3" />
-        </span>
-      </label>
-
-      <div>
-        <p className="label !mb-2 flex items-center gap-1.5">
-          <Filter className="h-3.5 w-3.5 text-ocean-500 dark:text-aqua-400" /> {t('listings.condition')}
-        </p>
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-foam-100 p-1 dark:bg-white/5">
-          {[
-            { value: '', label: t('listings.all') },
-            { value: 'new', label: t('listings.new') },
-            { value: 'used', label: t('listings.used') },
-          ].map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => updateParam('condition', option.value)}
-              aria-pressed={condition === option.value}
-              className={`rounded-lg px-1 py-1.5 text-[11px] font-bold transition ${
-                condition === option.value
-                  ? 'bg-white text-ocean-800 shadow-pub dark:bg-white/10 dark:text-white'
-                  : 'text-slate-500 hover:text-ocean-700 dark:text-slate-400 dark:hover:text-white'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="label !mb-2">{t('listings.price')}</p>
-        <div className="grid grid-cols-2 gap-2">
-          <label className="relative block">
-            <span className="mb-1 block text-[10px] font-medium text-slate-400 dark:text-slate-500">{t('listings.minPrice')}</span>
-            <input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              className="input h-10 !rounded-xl text-xs ltr:pr-9 rtl:pl-9"
-              defaultValue={minPrice}
-              key={`min-${minPrice}`}
-              onBlur={(event) => updateParam('min', event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-              placeholder="0"
-            />
-            <span className="pointer-events-none absolute bottom-2.5 text-[9px] font-semibold text-slate-400 ltr:right-2.5 rtl:left-2.5">
-              {t('common.dzd')}
-            </span>
-          </label>
-          <label className="relative block">
-            <span className="mb-1 block text-[10px] font-medium text-slate-400 dark:text-slate-500">{t('listings.maxPrice')}</span>
-            <input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              className="input h-10 !rounded-xl text-xs ltr:pr-9 rtl:pl-9"
-              defaultValue={maxPrice}
-              key={`max-${maxPrice}`}
-              onBlur={(event) => updateParam('max', event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-              placeholder="∞"
-            />
-            <span className="pointer-events-none absolute bottom-2.5 text-[9px] font-semibold text-slate-400 ltr:right-2.5 rtl:left-2.5">
-              {t('common.dzd')}
-            </span>
-          </label>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onClick={clearAll}
-        disabled={!hasFilters && sort === 'newest'}
-        className="btn-secondary w-full !py-2 text-xs disabled:opacity-50"
-      >
-        <RotateCcw className="h-3.5 w-3.5" /> {t('listings.clear')}
-      </button>
-    </div>
-  );
 
   return (
     <div className="container-page py-6 sm:py-8">
@@ -451,8 +305,14 @@ export default function Listings() {
       <div className="mt-5 flex gap-5 sm:mt-6">
         <aside className="hidden w-[268px] shrink-0 lg:block">
           <div className="sticky top-[128px] rounded-2xl border border-slate-200/90 bg-white p-4 shadow-pub dark:border-white/10 dark:bg-[#0b1118]">
-            {renderFilterHeader()}
-            <div className="mt-4">{filterBody}</div>
+            <ListingFilters
+              categories={categories}
+              values={filterValues}
+              activeCount={activeFilterCount}
+              hasFilters={hasFilters}
+              onChange={applyFilterPatch}
+              onClear={clearAll}
+            />
           </div>
         </aside>
 
@@ -469,13 +329,21 @@ export default function Listings() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setAdvisorOpen(true)}
+                className="btn-secondary relative h-11 !rounded-xl px-3 text-xs"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span className="hidden min-[380px]:inline">{t('v2.advisor.title')}</span>
+              </button>
               <label className="relative block">
                 <ArrowUpDown className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 ltr:left-3 rtl:right-3" />
                 <select
                   value={sort}
                   onChange={(event) => updateParam('sort', event.target.value)}
                   aria-label={t('listings.sort')}
-                  className="input h-10 w-auto max-w-[170px] appearance-none !rounded-xl py-0 text-xs font-semibold ltr:pl-8 ltr:pr-7 rtl:pr-8 rtl:pl-7"
+                  className="input h-11 w-auto max-w-[170px] appearance-none !rounded-xl py-0 text-xs font-semibold ltr:pl-8 ltr:pr-7 rtl:pr-8 rtl:pl-7"
                 >
                   <option value="newest">{t('listings.newest')}</option>
                   <option value="priceAsc">{t('listings.priceAsc')}</option>
@@ -487,7 +355,7 @@ export default function Listings() {
               <button
                 type="button"
                 onClick={() => setShowFilters(true)}
-                className="btn-secondary relative h-10 !rounded-xl px-3 text-xs lg:hidden"
+                className="btn-secondary relative h-11 !rounded-xl px-3 text-xs lg:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 <span className="hidden min-[380px]:inline">{t('listings.filters')}</span>
@@ -553,7 +421,7 @@ export default function Listings() {
                 onClick={() => goToPage(page - 1)}
                 disabled={page <= 1}
                 aria-label={t('listings.previous')}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-pub transition hover:border-ocean-200 hover:text-ocean-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-pub transition hover:border-ocean-200 hover:text-ocean-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
               >
                 <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
                 <span className="hidden sm:inline">{t('listings.previous')}</span>
@@ -568,7 +436,7 @@ export default function Listings() {
                     type="button"
                     onClick={() => goToPage(item)}
                     aria-current={item === page ? 'page' : undefined}
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-xs font-bold transition ${
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl text-xs font-bold transition ${
                       item === page
                         ? 'bg-ocean-700 text-white shadow-pub dark:bg-aqua-500 dark:text-ocean-950'
                         : 'border border-slate-200 bg-white text-slate-600 hover:border-ocean-200 hover:text-ocean-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white'
@@ -588,7 +456,7 @@ export default function Listings() {
                 onClick={() => goToPage(page + 1)}
                 disabled={page >= totalPages}
                 aria-label={t('listings.next')}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-pub transition hover:border-ocean-200 hover:text-ocean-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-pub transition hover:border-ocean-200 hover:text-ocean-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
               >
                 <span className="hidden sm:inline">{t('listings.next')}</span>
                 <ChevronRight className="h-4 w-4 rtl:rotate-180" />
@@ -612,14 +480,25 @@ export default function Listings() {
             className="pub-drawer-in absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto rounded-t-[1.75rem] border border-slate-200 bg-white p-4 pb-5 shadow-2xl dark:border-white/10 dark:bg-[#0b1118]"
           >
             <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-200 dark:bg-white/10" />
-            {renderFilterHeader(true)}
-            <div className="mt-4">{filterBody}</div>
-            <button type="button" onClick={() => setShowFilters(false)} className="btn-primary mt-5 w-full">
+            <ListingFilters
+              categories={categories}
+              values={filterValues}
+              activeCount={activeFilterCount}
+              hasFilters={hasFilters}
+              onChange={applyFilterPatch}
+              onClear={clearAll}
+              showClose
+              onClose={() => setShowFilters(false)}
+            />
+            <button type="button" onClick={() => setShowFilters(false)} className="btn-primary mt-5 min-h-11 w-full">
               {t('listings.applyFilters')}
             </button>
           </div>
         </div>
       )}
+
+      <BoatAdvisor open={advisorOpen} onClose={() => setAdvisorOpen(false)} />
+      <CompareTray />
     </div>
   );
 }

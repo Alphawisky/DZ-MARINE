@@ -1,8 +1,9 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Camera, Eye, Heart, MapPin, Ship, Star, Store as StoreIcon } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Camera, Eye, Heart, MapPin, Scale, Ship, Star, Store as StoreIcon } from 'lucide-react';
 import { wilayaLabel, type Listing } from '@/lib/types';
 import { useUi } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
+import { useCompare } from '@/lib/useCompare';
 
 type Props = {
   listing: Listing;
@@ -34,11 +35,14 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
   const { profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { isCompared, toggle: toggleCompare, isFull } = useCompare();
   const spotlight = variant === 'spotlight';
   const image = listing.listing_images?.[0]?.url;
   const imageCount = listing.listing_images?.length ?? 0;
   const featuredActive = listing.is_featured
     && (!listing.featured_end || new Date(listing.featured_end) > new Date());
+  const compared = isCompared(listing.id);
+  const compareDisabled = !compared && isFull;
   const catName = listing.categories
     ? lang === 'ar' ? listing.categories.name_ar : lang === 'fr' ? listing.categories.name_fr : listing.categories.name_en
     : '';
@@ -88,13 +92,13 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
           aria-label={`${t('listing.fav')}: ${listing.title}`}
           aria-pressed={Boolean(isFavorite)}
           title={t('listing.fav')}
-          className={`absolute top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/60 shadow-sm backdrop-blur transition duration-200 hover:scale-110 active:scale-95 ltr:right-2 rtl:left-2 ${
+          className={`absolute top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 shadow-sm backdrop-blur transition duration-200 hover:scale-110 active:scale-95 ltr:right-2 rtl:left-2 ${
             isFavorite
               ? 'bg-white text-rose-500 dark:border-white/20 dark:bg-ocean-950/90'
               : 'bg-white/90 text-slate-500 hover:text-rose-500 dark:border-white/15 dark:bg-ocean-950/75 dark:text-slate-300 dark:hover:text-rose-400'
           }`}
         >
-          <Heart className="h-3.5 w-3.5" fill={isFavorite ? 'currentColor' : 'none'} />
+          <Heart className="h-4 w-4" fill={isFavorite ? 'currentColor' : 'none'} />
         </button>
 
         <span className="absolute bottom-2 inline-flex items-center rounded-full bg-white/92 px-2 py-0.5 text-[10px] font-bold text-slate-700 shadow-sm backdrop-blur ltr:left-2 rtl:right-2 dark:bg-ocean-950/80 dark:text-slate-100">
@@ -155,7 +159,7 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
             {listing.stores?.slug ? (
               <Link
                 to={`/stores/${listing.stores.slug}`}
-                className="relative z-20 flex min-w-0 items-center gap-1 font-semibold text-ocean-700 transition hover:text-ocean-900 dark:text-aqua-300 dark:hover:text-aqua-200"
+                className="relative z-20 flex min-w-0 flex-1 items-center gap-1 font-semibold text-ocean-700 transition hover:text-ocean-900 dark:text-aqua-300 dark:hover:text-aqua-200"
                 title={t('stores.visit')}
               >
                 <StoreIcon className="h-3 w-3 shrink-0" />
@@ -163,16 +167,32 @@ export default function ListingCard({ listing, isFavorite, onToggleFavorite, var
                 {listing.stores.is_verified && <BadgeCheck className="h-3 w-3 shrink-0 text-emerald-500" />}
               </Link>
             ) : listing.stores?.is_verified ? (
-              <span className="flex min-w-0 items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="flex min-w-0 flex-1 items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
                 <BadgeCheck className="h-3 w-3 shrink-0" />
                 <span className="truncate">{t('stores.verified')}</span>
               </span>
             ) : listing.negotiable ? (
-              <span className="truncate font-medium text-sand-700 dark:text-sand-300">{t('listings.negotiable')}</span>
+              <span className="flex-1 truncate font-medium text-sand-700 dark:text-sand-300">{t('listings.negotiable')}</span>
             ) : (
-              <span className="truncate font-medium text-slate-400 dark:text-slate-500">#{listing.listing_number}</span>
+              <span className="flex-1 truncate font-medium text-slate-400 dark:text-slate-500">#{listing.listing_number}</span>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => toggleCompare(listing.id)}
+            disabled={compareDisabled}
+            aria-pressed={compared}
+            title={compared ? t('v2.compare.remove') : compareDisabled ? t('v2.compare.full') : t('v2.compare.add')}
+            className={`relative z-20 mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border px-3 text-[11px] font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+              compared
+                ? 'border-ocean-300 bg-ocean-700 text-white shadow-pub dark:border-aqua-500/40 dark:bg-aqua-500 dark:text-ocean-950'
+                : 'border-slate-200 bg-white text-slate-600 hover:border-ocean-300 hover:bg-ocean-50 hover:text-ocean-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-aqua-500/30 dark:hover:bg-aqua-500/10 dark:hover:text-aqua-200'
+            }`}
+          >
+            <Scale className="h-4 w-4 shrink-0" />
+            {compared ? t('v2.compare.remove') : t('v2.compare.add')}
+          </button>
         </div>
       </div>
     </article>

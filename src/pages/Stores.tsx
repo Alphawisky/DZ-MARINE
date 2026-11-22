@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -7,6 +7,7 @@ import {
   Search,
   SearchX,
   ShieldCheck,
+  Sparkles,
   Star,
   Store as StoreIcon,
   Users,
@@ -17,19 +18,23 @@ import BackArrow from '@/components/BackArrow';
 import { wilayaLabel, type Store } from '@/lib/types';
 import { usePageMeta } from '@/lib/seo';
 
+type StoreFilter = 'all' | 'verified' | 'featured';
+
 function StoreCard({ store }: { store: Store }) {
   const { t, lang } = useUi();
 
   return (
     <Link
       to={`/stores/${store.slug}`}
-      className="group card-hover flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-pub dark:border-white/10 dark:bg-[#0b1118]"
+      className="group card card-hover flex h-full flex-col overflow-hidden"
+      aria-label={store.name}
     >
-      <div className="relative h-32 overflow-hidden bg-gradient-to-br from-ocean-800 via-ocean-900 to-aqua-900">
+      <div className="relative h-28 shrink-0 overflow-hidden bg-gradient-to-br from-ocean-800 via-ocean-900 to-aqua-900 dark:from-ocean-950 dark:via-[#082235] dark:to-[#050d14] sm:h-32">
         {store.cover_url ? (
           <img
             src={store.cover_url}
             alt=""
+            loading="lazy"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
@@ -46,22 +51,23 @@ function StoreCard({ store }: { store: Store }) {
             {t('listing.featuredBadge')}
           </span>
         )}
-        <span className="absolute bottom-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-sm backdrop-blur ltr:right-3 rtl:left-3 dark:bg-ocean-950/80 dark:text-slate-100">
+        <span className="absolute bottom-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow-sm backdrop-blur ltr:right-3 rtl:left-3 dark:bg-ocean-950/80 dark:text-slate-100">
           <Users className="h-3 w-3" />
           {store.followers_count} {t('stores.followers')}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col p-4 pt-0">
-        <div className="-mt-7 flex items-end justify-between gap-3">
+        <div className="-mt-8 flex items-end justify-between gap-3">
           {store.logo_url ? (
             <img
               src={store.logo_url}
               alt=""
+              loading="lazy"
               className="h-16 w-16 rounded-2xl border-4 border-white bg-white object-cover shadow-pub dark:border-[#0b1118] dark:bg-[#0b1118]"
             />
           ) : (
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-white bg-ocean-700 text-white shadow-pub dark:border-[#0b1118]">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-ocean-600 to-aqua-600 text-white shadow-pub dark:border-[#0b1118]">
               <StoreIcon className="h-7 w-7" />
             </span>
           )}
@@ -71,7 +77,7 @@ function StoreCard({ store }: { store: Store }) {
           </span>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 min-w-0">
           <h3 className="flex min-w-0 items-center gap-1.5 text-base font-extrabold text-slate-800 transition group-hover:text-ocean-800 dark:text-slate-100 dark:group-hover:text-aqua-200">
             <span className="truncate">{store.name}</span>
             {store.is_verified && (
@@ -92,12 +98,29 @@ function StoreCard({ store }: { store: Store }) {
           )}
         </div>
 
-        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] font-bold text-ocean-700 dark:border-white/5 dark:text-aqua-300">
+        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-ocean-700 dark:border-white/5 dark:text-aqua-300">
           <span>{t('stores.visit')}</span>
-          <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
         </div>
       </div>
     </Link>
+  );
+}
+
+function StoreCardSkeleton() {
+  return (
+    <div
+      className="card overflow-hidden"
+      aria-hidden="true"
+    >
+      <div className="h-28 animate-pulse bg-slate-200/75 dark:bg-white/5 sm:h-32" />
+      <div className="space-y-3 p-4 pt-0">
+        <div className="-mt-8 h-16 w-16 animate-pulse rounded-2xl border-4 border-white bg-slate-200 dark:border-[#0b1118] dark:bg-white/10" />
+        <div className="h-3 w-2/3 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
+        <div className="h-2.5 w-1/2 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
+        <div className="h-8 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-white/5" />
+      </div>
+    </div>
   );
 }
 
@@ -110,115 +133,161 @@ export default function Stores() {
   });
   const [stores, setStores] = useState<Store[]>([]);
   const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<StoreFilter>('all');
   const [loading, setLoading] = useState(true);
 
-  const cardsClass =
-    stores.length === 1
-      ? 'mx-auto grid max-w-sm grid-cols-1 gap-4'
-      : stores.length === 2
-        ? 'mx-auto grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2'
-        : stores.length === 3
-          ? 'mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
-          : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4';
-
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       let req = supabase.from('stores').select('*').order('is_featured', { ascending: false }).limit(60);
       if (q) req = req.ilike('name', `%${q}%`);
       const { data } = await req;
-      setStores(data ?? []);
-      setLoading(false);
+      if (!cancelled) {
+        // Keep the previous list visible while a new search loads
+        // (same behaviour as before the redesign).
+        setStores(data ?? []);
+        setLoading(false);
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [q]);
 
+  // Verified stores first, then featured — display ordering only, the
+  // server query above is unchanged.
+  const visibleStores = useMemo(() => {
+    const ordered = [...stores].sort(
+      (a, b) => Number(b.is_verified) - Number(a.is_verified) || Number(b.is_featured) - Number(a.is_featured),
+    );
+    if (filter === 'verified') return ordered.filter((s) => s.is_verified);
+    if (filter === 'featured') return ordered.filter((s) => s.is_featured);
+    return ordered;
+  }, [stores, filter]);
+
+  const verifiedCount = stores.filter((s) => s.is_verified).length;
+  const featuredCount = stores.filter((s) => s.is_featured).length;
+
+  const filters: { id: StoreFilter; label: string; count: number; icon: typeof StoreIcon }[] = [
+    { id: 'all', label: t('v2.stores.all'), count: stores.length, icon: StoreIcon },
+    { id: 'verified', label: t('v2.stores.verifiedOnly'), count: verifiedCount, icon: BadgeCheck },
+    { id: 'featured', label: t('v2.stores.featuredOnly'), count: featuredCount, icon: Sparkles },
+  ];
+
   return (
-    <div className="container-page py-5 sm:py-8">
+    <div className="container-page page-fade py-5 sm:py-8">
       <div className="mb-4">
         <BackArrow showLabel />
       </div>
 
-      <section className="relative overflow-hidden rounded-3xl border border-ocean-900/60 bg-ocean-950 px-5 py-7 text-white shadow-pub-lg sm:px-8 sm:py-9">
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <section className="hero-gradient relative overflow-hidden rounded-3xl px-5 pb-16 pt-7 text-white shadow-pub-lg sm:px-8 sm:pb-20 sm:pt-9">
         <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-aqua-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-aqua-500/10 to-transparent" />
-
-        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-aqua-300">{t('home.stores')}</p>
-            <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t('stores.title')}</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-200/80">{t('stores.subtitle')}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur">
-                <ShieldCheck className="h-3.5 w-3.5 text-aqua-300" />
-                {t('stores.verified')}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur">
-                <StoreIcon className="h-3.5 w-3.5 text-aqua-300" />
-                {stores.length} {t('listings.results')}
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-2.5 shadow-lg backdrop-blur">
-            <label className="relative block">
-              <span className="sr-only">{t('stores.searchPlaceholder')}</span>
-              <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
-              <input
-                type="search"
-                value={q}
-                onChange={(event) => setQ(event.target.value)}
-                placeholder={t('stores.searchPlaceholder')}
-                className="h-11 w-full rounded-xl border border-transparent bg-white px-10 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-aqua-300 focus:ring-4 focus:ring-aqua-300/20 dark:bg-white/95"
-              />
-            </label>
+        <div className="relative">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-aqua-300">
+            <StoreIcon className="h-3.5 w-3.5" />
+            {t('home.stores')}
+          </p>
+          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t('stores.title')}</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-200/85">{t('stores.subtitle')}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur">
+              <ShieldCheck className="h-3.5 w-3.5 text-aqua-300" />
+              {t('shell.trusted')}
+            </span>
+            <span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur">
+              <StoreIcon className="h-3.5 w-3.5 text-aqua-300" />
+              {stores.length} {t('listings.results')}
+            </span>
           </div>
         </div>
       </section>
 
+      {/* ── Search + filters (overlaps the hero) ─────────────────────── */}
+      <div className="relative z-10 -mt-10 px-1 sm:-mt-12 sm:px-4">
+        <div className="card p-3 shadow-pub-lg sm:p-4">
+          <label className="relative block">
+            <span className="sr-only">{t('stores.searchPlaceholder')}</span>
+            <Search className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
+            <input
+              type="search"
+              value={q}
+              onChange={(event) => setQ(event.target.value)}
+              placeholder={t('stores.searchPlaceholder')}
+              className="input !h-12 !ps-11 !text-[15px]"
+            />
+          </label>
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5 no-scrollbar" role="group" aria-label={t('stores.title')}>
+            {filters.map(({ id, label, count, icon: Icon }) => {
+              const active = filter === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setFilter(id)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold transition ${
+                    active
+                      ? 'bg-ocean-700 text-white shadow-pub dark:bg-aqua-600 dark:text-ocean-950'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:border-ocean-200 hover:text-ocean-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-extrabold leading-none ${
+                      active ? 'bg-white/20 text-white dark:bg-ocean-950/20 dark:text-ocean-950' : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-400'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       <div className="mt-6">
         {q && !loading && (
           <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {stores.length} {t('listings.results')} · “{q}”
+            {visibleStores.length} {t('listings.results')} · “{q}”
           </p>
         )}
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-pub dark:border-white/10 dark:bg-[#0b1118]"
-              aria-hidden="true"
-            >
-              <div className="h-32 animate-pulse bg-slate-200/75 dark:bg-white/5" />
-              <div className="space-y-3 p-4 pt-0">
-                <div className="-mt-7 h-16 w-16 animate-pulse rounded-2xl border-4 border-white bg-slate-200 dark:border-[#0b1118] dark:bg-white/10" />
-                <div className="h-3 w-2/3 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
-                <div className="h-2.5 w-1/2 animate-pulse rounded-full bg-slate-200/75 dark:bg-white/5" />
-                <div className="h-8 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-white/5" />
-              </div>
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <StoreCardSkeleton key={index} />
+            ))}
+          </div>
+        ) : visibleStores.length === 0 ? (
+          <div className="card flex flex-col items-center justify-center px-6 py-14 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ocean-50 text-ocean-600 dark:bg-aqua-500/10 dark:text-aqua-300">
+              <SearchX className="h-7 w-7" />
+            </span>
+            <h3 className="mt-4 text-lg font-extrabold text-slate-800 dark:text-slate-100">{t('listings.noResults')}</h3>
+            <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{t('listings.noResultsHint')}</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {q && (
+                <button type="button" onClick={() => setQ('')} className="btn-secondary min-h-[44px]">
+                  {t('listings.clear')}
+                </button>
+              )}
+              {filter !== 'all' && (
+                <button type="button" onClick={() => setFilter('all')} className="btn-ghost min-h-[44px]">
+                  {t('v2.stores.all')}
+                </button>
+              )}
             </div>
-          ))}
-        </div>
-      ) : stores.length === 0 ? (
-        <div className="card flex flex-col items-center justify-center px-6 py-14 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ocean-50 text-ocean-600 dark:bg-aqua-500/10 dark:text-aqua-300">
-            <SearchX className="h-7 w-7" />
-          </span>
-          <h3 className="mt-4 text-lg font-extrabold text-slate-800 dark:text-slate-100">{t('listings.noResults')}</h3>
-          <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{t('listings.noResultsHint')}</p>
-          {q && (
-            <button type="button" onClick={() => setQ('')} className="btn-secondary mt-5">
-              {t('listings.clear')}
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className={cardsClass}>
-          {stores.map((store) => (
-            <StoreCard key={store.id} store={store} />
-          ))}
-        </div>
-      )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleStores.map((store) => (
+              <StoreCard key={store.id} store={store} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
